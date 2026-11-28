@@ -5,7 +5,7 @@ A prompt to hand to an agent working in this repository. It has not been carried
 Background: the "Discovery" section of https://claude.ai/artifact/LktuzxPw6hnFuxTbRhcMRd#discovery
 
 ```
-In the quintessence repo, adopt path 2 (decision tables as the spec core) and extend it for the discovery use case, as described in the "Discovery" section of https://claude.ai/artifact/LktuzxPw6hnFuxTbRhcMRd#discovery.
+In the Qedrick repo, adopt path 2 (decision tables as the spec core) and extend it for the discovery use case, as described in the "Discovery" section of https://claude.ai/artifact/LktuzxPw6hnFuxTbRhcMRd#discovery.
 
 Make these changes:
 1. Add a discovery engine that generates finite checklists from the tables and turns each item into a question for the user: each condition asked of the other actions on the same entity, every state against every action, a way out of every state, paired opposites (e.g. lock/unlock), who may take each action, inputs that don't fit, and events that never arrive.
