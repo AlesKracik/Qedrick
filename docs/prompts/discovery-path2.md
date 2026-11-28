@@ -1,6 +1,6 @@
 # Agent prompt: decision tables with discovery (path 2)
 
-A prompt to hand to an agent working in this repository. It has not been carried out yet.
+A prompt that was handed to an agent working in this repository. It has been carried out: see `Spec/Table.lean`, the `tables` of an area in `Spec/Check.lean`, and `example/Areas/Account`.
 
 Background: the "Discovery" section of https://claude.ai/artifact/LktuzxPw6hnFuxTbRhcMRd#discovery
 

@@ -1,4 +1,5 @@
 import Spec.Data
+import Spec.Table
 import Std.Data.HashMap
 import Std.Data.HashSet
 import Lean.Data.Json.Printer
@@ -17,6 +18,12 @@ runs it and reports, per claim, the strongest level reached:
 
 Invariants target level 1, requirements level 2. The search also produces the
 open questions that drive the requirements toward completeness.
+
+A part can say what it requires as decision tables (`Spec.Table`), bound to
+the model (`Tabled`). Every row is then a requirement like any other, so the
+search checks the tables for completeness (a step no row covers) and for
+consistency (a row the model does not keep), and the tables' checklists add
+the questions that no search can find.
 
 People read an area through its journeys (one business case each, as its
 usual course) and walkthroughs (specific runs worth knowing). Both are
@@ -114,6 +121,48 @@ macro_rules
       | (refine Requirement.holds_of ?_; intro s hr a _ _ hw; clear hr; cases a <;>
           (try simp_all [$ls,*]) <;> (try (repeat' (first | split | split at *))) <;>
           (try simp_all [$ls,*]) <;> (try subst_vars) <;> (try simp_all) <;> (try grind)))
+
+/-- A decision table bound to a model: which action of the table an action of
+the model is, the state (in the table's words) of the thing that action is
+about, and what each condition of the table means. With it every row is a
+requirement (`Tabled.requirements`), checked like any other. -/
+structure Tabled (σ α : Type) where
+  table : Table
+  /-- The table's action that `a` is; `none` when `a` is not about this kind of thing. -/
+  about : α → Option String
+  /-- The state, as the table names it, of the thing `a` is about. -/
+  stateOf : σ → α → String
+  /-- Whether the condition of that name holds when `a` arrives in the state. -/
+  holds : String → σ → α → Bool := fun _ _ _ => false
+  /-- What a row says beyond the state the thing ends in (its `note`), as a
+  check on the step, by the row's id: the state before, the action, the state
+  after. A note with no check is said in words only, and the checker asks. -/
+  also : List (String × (σ → α → σ → Bool)) := []
+  /-- Bound to the model. A table drawn from a draft before there is a model is not. -/
+  bound : Bool := true
+
+/-- A table with no model yet: its checklists are asked, and nothing is checked on a model. -/
+def Tabled.draft {σ α : Type} (table : Table) : Tabled σ α :=
+  { table, about := fun _ => none, stateOf := fun _ _ => "", bound := false }
+
+/-- Each row as a requirement, under the row's id: when the row's action arrives
+with the thing in the row's state and the row's conditions as it names them,
+the step is refused, or it is taken and leaves the thing in the state the row
+says ("unchanged": the state it was in). A row is told in its own sentence,
+with where it comes from. -/
+def Tabled.requirements {σ α : Type} (B : Tabled σ α) : List (Requirement σ α) :=
+  B.table.rows.map fun r =>
+    { id := r.id
+      text := B.table.sentence r
+      on := fun a => B.about a == some r.action
+      when := fun s a => B.about a == some r.action && B.stateOf s a == r.state
+        && r.when.all fun (c, v) => B.holds c s a == v
+      refused := r.outcome == .refused
+      shall := fun s a t => (match r.outcome with
+        | .to x => B.stateOf t a == x
+        | .unchanged => B.stateOf t a == B.stateOf s a
+        | .refused => true) && ((B.also.lookup r.id).map (· s a t)).getD true
+      sources := [r.origin.text] }
 
 /-- One step of a journey's usual course: what happens, in general words, and
 the evidence that the model takes the step: one or more concrete actions, in
@@ -507,6 +556,11 @@ structure Area (σ α : Type) where
   budget : Nat := 1000000
   invariants : List (Invariant init step) := []
   requirements : List (Requirement σ α) := []
+  /-- The decision tables of the part, one per kind of thing with a life of its
+  own. The rows of a bound table are among `requirements`
+  (`requirements := accountTable.requirements ++ [...]`); the checker fails
+  when one is not. The checklists of every table are asked. -/
+  tables : List (Tabled σ α) := []
   /-- Proofs of requirements: the position of the requirement in `requirements`
   (from 0) with a proof of what it says (`Requirement.Holds`), checked by the
   kernel against exactly that requirement: `⟨⟨3, by decide⟩, ⟨Proofs.req004⟩⟩`.
@@ -887,7 +941,7 @@ private def inputsOf (area : String) (c : Code σ) : IO (List String) := do
   let platform ← platformDir
   let adapter ← (← c.adapter.mapM platformFile).filterM fun (a : String) =>
     System.FilePath.pathExists (System.FilePath.mk a)
-  return own ++ [s!"{platform}/Spec/Check.lean", s!"{platform}/Spec/Data.lean", "lake-manifest.json"]
+  return own ++ [s!"{platform}/Spec/Check.lean", s!"{platform}/Spec/Data.lean", s!"{platform}/Spec/Table.lean", "lake-manifest.json"]
     ++ adapter ++ (if c.repo == "." then c.paths else [])
 
 /-- Drive the code through the model: for every state of the scope, nearest
@@ -1436,6 +1490,57 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
           (s!"Of the ways the code takes \"{e.what}\", {", ".intercalate thin} {if thin.length == 1 then "is" else "are"} told in one step. "
             ++ "A variant is a course of its own: tell what it does step by step, each step an action of the model, "
             ++ "with the requirements that hold on that course. Or ask the person whether one step is all there is to it.", none)
+  -- the decision tables: what is wrong with a table fails the check, and every open item of
+  -- its checklists is a question for the person
+  let mut tableFailed : List String := []
+  let mut tableItems := 0
+  let mut tableOpen := 0
+  for B in A.tables do
+    let T := B.table
+    tableFailed := tableFailed ++ T.problems.map (s!"the {T.entity} table: " ++ ·)
+    if B.bound then
+      for r in T.rows do
+        if !A.requirements.any (·.id == r.id) then
+          tableFailed := tableFailed ++ [s!"the {T.entity} table: row {r.id} is not among the area's requirements (`requirements := <the table>.requirements ++ ...`)"]
+      -- what a row says in words beyond the state must be checked too: code is written from what is checked
+      let wordy := T.rows.filter fun r => r.note != "" && !B.also.any (·.1 == r.id)
+      if !wordy.isEmpty then
+        questions := questions.push
+          (s!"The {T.entity} table: {wordy.length} row(s) say more than the state the {T.entity} ends in, in words only ({", ".intercalate (wordy.map (·.id))}). "
+            ++ "Give each a check of what its note says (`also`), on a state the model keeps, or say it as an assumption.", none)
+    else if !A.actions.isEmpty then
+      questions := questions.push
+        (s!"The {T.entity} table is not bound to the model, so nothing checks that the model does what its rows say. Bind it, or say why it stays a draft.", none)
+    for i in T.checklist do
+      tableItems := tableItems + 1
+      if i.isOpen then
+        tableOpen := tableOpen + 1
+        questions := questions.push (s!"The {T.entity} table, {i.list}: {i.ask}", none)
+  let tableJson (B : Tabled σ α) : Json :=
+    let T := B.table
+    let origin (p : Provenance) : List (String × Json) := [("origin", .str p.kind), ("source", .str p.text)]
+    let said (x : Option (String × Provenance)) : Json := match x with
+      | some (w, p) => Json.mkObj ([("text", .str w)] ++ origin p)
+      | none => .null
+    Json.mkObj [
+      ("entity", .str T.entity), ("bound", .bool B.bound), ("states", .arr (T.states.map .str).toArray),
+      ("conditions", .arr (T.conditions.map fun c => Json.mkObj [("name", .str c.name), ("yes", .str c.yes), ("no", .str c.no)]).toArray),
+      ("actions", .arr (T.actions.map fun a => Json.mkObj [
+        ("name", .str a.name), ("say", .str a.say), ("who", said a.who),
+        ("inputs", .arr (a.inputs.map fun i => Json.mkObj [("name", .str i.name), ("misfit", said i.misfit)]).toArray),
+        ("ignores", .arr (a.ignores.map fun (c, p) => Json.mkObj ([("condition", .str c)] ++ origin p)).toArray)]).toArray),
+      ("rows", .arr (T.rows.map fun r => Json.mkObj ([
+        ("id", .str r.id), ("action", .str r.action), ("state", .str r.state),
+        ("when", .arr (r.when.map fun (c, v) => .arr #[.str c, .bool v, .str (T.condText c v)]).toArray),
+        ("outcome", .str (match r.outcome with | .to _ => "to" | .unchanged => "unchanged" | .refused => "refused")),
+        ("to", .str (match r.outcome with | .to x => x | _ => "")),
+        ("note", .str r.note), ("text", .str (T.sentence r))] ++ origin r.origin)).toArray),
+      ("final", .arr (T.final.map fun (s, p) => Json.mkObj ([("state", .str s)] ++ origin p)).toArray),
+      ("oneWay", .arr (T.oneWay.map fun (s, t, p) => Json.mkObj ([("from", .str s), ("to", .str t)] ++ origin p)).toArray),
+      ("stuck", .arr (T.stuck.map fun (s, w, p) => Json.mkObj ([("state", .str s), ("text", .str w)] ++ origin p)).toArray),
+      ("checklists", .arr (T.measure.map fun (l, all, open_) => Json.mkObj [("name", .str l), ("items", num all), ("open", num open_)]).toArray),
+      ("open", .arr (T.questions.map fun i => Json.mkObj [("list", .str i.list), ("ask", .str i.ask)]).toArray),
+      ("problems", .arr (T.problems.map .str).toArray)]
   let status (level target : Nat) (verdict : String) : String :=
     if verdict == "violated" then "violated" else if level ≤ target then "ok" else "below target"
   let withSteps (full : Bool) (run : Option (List α)) (obj : List (String × Json)) : Json :=
@@ -1462,6 +1567,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     ("journeys", .arr <| journeys.map fun (_, _, json) => json full),
     ("walkthroughs", .arr <| walkthroughs.map fun (_, _, json) => json full),
     ("questions", .arr <| questions.map fun (text, run) => withSteps full run [("text", .str text)]),
+    ("tables", .arr (A.tables.map tableJson).toArray),
     ("atomic", Json.mkObj (A.atomic.map fun (n, d) => (n, .str d))),
     ("assumptions", .arr (A.assumptions.map .str).toArray),
     ("named", .arr (A.named.map fun (t, by_) => Json.mkObj [("title", .str t), ("by", .str by_)]).toArray),
@@ -1485,7 +1591,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     ++ ((journeys ++ walkthroughs).toList.filterMap fun (id, ok, _) =>
       if ok then none else some s!"{id} does not go as told")
   let codeFailed := (if code.status == "drift" || code.status == "error" then [s!"code: {code.verdict}"] else [])
-    ++ surfaceFailed
+    ++ surfaceFailed ++ tableFailed
   let below := (claims.filter fun (_, _, _, level, target, verdict, _) =>
     level > target && verdict != "violated").size
   let own := (A.surface.filter fun e => !e.elsewhere && e.owner == "").length
@@ -1496,6 +1602,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     ++ s!"; {claims.size} claims, {below} below target, {failed.length} failed; "
     ++ (if A.requirements.isEmpty then "" else s!"{proven.length} of {A.requirements.length} requirements proven; ")
     ++ s!"{questions.size} open questions; code {code.status}")
+    ++ (if A.tables.isEmpty then "" else s!"; {A.tables.length} decision table(s), {tableOpen} of {tableItems} checklist items open")
     ++ (if unreadWays.isEmpty then "" else s!"; {unreadWays.length} of {own} ways in not read")
     ++ (if readWays.isEmpty then "" else s!"; {readWays.length} read and not modelled yet")
     ++ (if code.reused then " (unchanged in git since recorded, not re-run)" else "")
@@ -1508,12 +1615,16 @@ def Area.entry [Hashable σ] [Repr σ] [Repr α] (A : Area σ α) : Entry :=
 
 /-- An area or a part that is outlined and not modelled yet: its name, the
 ways into the code that belong to it (not read yet, as a rule), where they
-were found, and what is open about its extent. The outline of a system is
+were found, and what is open about its extent; and, when it starts from a
+draft, the decision tables drawn from the draft, whose checklists are asked
+before there is a model. The outline of a system is
 made before any model, so that every way in has one area and every part can
 name the others. -/
 def outline (name : String) (surface : List Surface) (questions : List String := [])
-    (readAt : List (String × String) := []) (journeys : List (String × String) := []) : Entry :=
-  ({ name, init := (), step := fun _ _ => none, actions := [], surface, questions, readAt, named := journeys } : Area Unit Unit).entry
+    (readAt : List (String × String) := []) (journeys : List (String × String) := [])
+    (tables : List Table := []) : Entry :=
+  ({ name, init := (), step := fun _ _ => none, actions := [], surface, questions, readAt, named := journeys,
+     tables := tables.map .draft } : Area Unit Unit).entry
 
 end
 end Spec
