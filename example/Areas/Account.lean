@@ -101,6 +101,16 @@ def table : Table where
     ("open", "it stays open.", owner),
     ("locked", "it stays locked until an administrator unlocks it or a reset link is asked for.", owner)]
 
+/-! What the model leaves out, said once: the table's answers that are sentences only name these as what carries them. -/
+def whoIsNotModelled : String :=
+  "Who may take an action is not modelled: every action arrives as allowed. That anyone at the sign-in page may sign in or ask for a link, that only the holder of the link may set a new password, and that only an administrator may unlock an account, is said in the table and checked nowhere."
+def addressIsWellFormed : String :=
+  "A malformed email address is not modelled: an address arrives well formed, and either an account goes by it or none does."
+def linkIsNotModelled : String :=
+  "The reset link itself is not modelled, nor are the password rules: a new password that is set is one that came with the account's latest link and keeps the rules."
+def timeIsNotModelled : String :=
+  "Time is not modelled: nothing happens to an account unless one of the five actions arrives."
+
 /-- The table on the model. -/
 def accounts : Tabled State Action where
   table := table
@@ -116,6 +126,11 @@ def accounts : Tabled State Action where
     let startsAgain : State → Action → State → Bool := fun _ a t => attemptsOf t (userOf a) == 0
     let oneMore : State → Action → State → Bool := fun s a t => attemptsOf t (userOf a) == attemptsOf s (userOf a) + 1
     [("ACC-01", startsAgain), ("ACC-05", startsAgain), ("ACC-06", startsAgain), ("ACC-03", oneMore), ("ACC-12", oneMore)]
+  carried :=
+    ["login", "login_failed", "request_reset", "complete_reset", "unlock"].map (fun a => (s!"who {a}", whoIsNotModelled))
+    ++ ["login", "login_failed", "request_reset"].map (fun a => (s!"input {a}: the email address", addressIsWellFormed))
+    ++ [("input complete_reset: the reset link", linkIsNotModelled), ("input complete_reset: the new password", linkIsNotModelled),
+        ("stuck open", timeIsNotModelled), ("stuck locked", timeIsNotModelled)]
 
 -- what is still open after the answers: one cell, one wait, one inferred row
 #guard table.problems.isEmpty
@@ -205,7 +220,7 @@ def area : Area State Action where
     "One user with an account (alice) and one without (mallory) stand for any number of them.",
     "Accounts are made and removed elsewhere: alice has hers from the start, and mallory never gets one.",
     "Checking the password is outside the model: a sign-in arrives already known to be right or wrong.",
-    "The reset link itself is not modelled, nor are the password rules: a new password that is set is one that came with the account's latest link and keeps the rules.",
+    linkIsNotModelled, addressIsWellFormed, whoIsNotModelled, timeIsNotModelled,
     "Sending the email with the link is not modelled, nor is what the person is told: that sign-in and a request for a link answer the same whether or not there is an account is the product owner's answer, and nothing here checks it."]
 
 def entry : Entry := area.entry

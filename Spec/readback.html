@@ -688,8 +688,9 @@ function render(a, only) {
       const tb = h("tbody");
       t.states.forEach(st => { const tr = h("tr", "", h("td", "f", st));
         t.actions.forEach(ac => { const rs = t.rows.filter(r => r.state === st && r.action === ac.name);
-          const td = h("td", rs.length ? "" : "open");
-          if (!rs.length) td.append(h("b", "", "? not decided"));
+          const un = (t.undecided || []).filter(u => u.state === st && u.action === ac.name);
+          const td = h("td", un.length ? "open" : "");
+          un.forEach(u => td.append(h("div", "cell", u.when.length ? h("span", "cw", u.when.join(", and ")) : null, h("b", "", "? not decided"))));
           rs.forEach(r => td.append(tip(h("div", "cell",
             r.when.length ? h("span", "cw", r.when.map(w => w[2]).join(", and ")) : null,
             h("span", "oc " + r.outcome, r.outcome === "to" ? "→ " + r.to : r.outcome === "unchanged" ? "stays " + st : "refused"),

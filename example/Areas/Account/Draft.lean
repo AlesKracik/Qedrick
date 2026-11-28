@@ -59,9 +59,9 @@ private def asked (list : String) : List String := (draft.questions.filter (·.l
   ("who", 5, 4), ("inputs", 5, 5), ("never arrives", 3, 3), ("inferred", 7, 2)]
 -- every state against every action: the draft locks the account and never says what a locked one does
 #guard (asked "cells").contains
-  "When the right password is given at sign-in while the account is locked: what happens? No row says. \"Nothing changes\" is an answer too, and it is the person's to give."
+  "When the right password is given at sign-in while the account is locked: what happens? No row says. \"The account stays locked\" is an answer too, and it is the person's to give."
 #guard (asked "cells").contains
-  "When a reset link is asked for while the account is locked: what happens? No row says. \"Nothing changes\" is an answer too, and it is the person's to give."
+  "When a reset link is asked for while the account is locked: what happens? No row says. \"The account stays locked\" is an answer too, and it is the person's to give."
 -- the count of wrong passwords decides one action; it is asked of the others
 #guard (asked "conditions").contains
   "Whether it is the fifth wrong password in a row, or a later one decides what happens when a wrong password is given at sign-in. Does it make a difference when a new password is set with the reset link?"

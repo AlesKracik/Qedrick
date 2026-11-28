@@ -9,8 +9,10 @@ generated from.
 
 Nothing in a table is a silent default:
 
-* a cell that no row fills is an open question. "Nothing changes" is an answer
-  like any other (`Outcome.unchanged`), and a person gives it;
+* a cell that no row fills is an open question. "The account stays open" is an
+  answer like any other (`Outcome.unchanged`), and a person gives it. It says
+  that the thing stays in its state, not that nothing else happens: what else
+  happens is the row's `note`;
 * every row and every other answer says where it comes from (`Provenance`):
   from the draft, confirmed by a person, or inferred by the agent. What the
   agent inferred is an open question until a person confirms it.
@@ -69,7 +71,8 @@ a situation without a row is a question. -/
 inductive Outcome where
   /-- The thing goes to this state. -/
   | to (state : String)
-  /-- The action is accepted and the thing stays in the state it is in. -/
+  /-- The action is accepted and the thing stays in the state it is in. Whatever
+  else the action does is said in the row's `note`. -/
   | unchanged
   /-- The action is refused. -/
   | refused
@@ -185,9 +188,28 @@ def moves (T : Table) : List (String × String × String) :=
     | .to x => if x != r.state then some (r.state, x, r.action) else none
     | _ => none).foldl (fun acc m => if acc.any (fun o => o.1 == m.1 && o.2.1 == m.2.1) then acc else acc ++ [m]) []
 
-/-- The actions that take the thing out of a state. -/
+/-- The actions that take the thing out of a state: every one of them, also
+when two make the same move. -/
 def exits (T : Table) (state : String) : List String :=
-  ((T.moves.filter (·.1 == state)).map (·.2.2)).eraseDups
+  (T.rows.filterMap fun r => match r.outcome with
+    | .to x => if r.state == state && x != state then some r.action else none
+    | _ => none).eraseDups
+
+/-- No row decides this action in this state when the conditions are as `value` says. -/
+def undecided (T : Table) (action state : String) (value : String → Bool) : Bool :=
+  !T.rows.any fun r => r.action == action && r.state == state && r.when.all fun (c, v) => value c == v
+
+/-- The answers that are sentences and nothing else: who may take an action,
+what happens to an input that does not fit, what happens when nothing arrives.
+Each with a name to refer to it by (`who unlock`, `input complete_reset: the
+reset link`, `stuck locked`). Nothing in the table checks them, so a part
+that binds the table says for each what carries it (`Tabled.carried`). -/
+def worded (T : Table) : List (String × String) :=
+  T.actions.flatMap (fun a =>
+    (a.who.map fun (w, _) => (s!"who {a.name}", s!"When {a.say}: {w} may do that.")).toList
+    ++ a.inputs.filterMap fun i => i.misfit.map fun (m, _) =>
+      (s!"input {a.name}: {i.name}", s!"When {a.say} and {i.name} does not fit: {m}"))
+  ++ T.stuck.map fun (s, w, _) => (s!"stuck {s}", s!"When the {T.entity} is {s} and nothing that takes it out of there arrives: {w}")
 
 /-- Everything in the table that carries a provenance, as the statement it makes. -/
 def answers (T : Table) : List (String × Provenance) :=
@@ -205,7 +227,7 @@ def checklist (T : Table) : List Item :=
   -- every state against every action
   T.situations.map (fun (a, s, v) =>
     { list := "cells", isOpen := !T.rows.any (covers · a s v),
-      ask := s!"When {T.situation a s v}: what happens? No row says. \"Nothing changes\" is an answer too, and it is the person's to give." })
+      ask := s!"When {T.situation a s v}: what happens? No row says. \"The {T.entity} stays {s}\" is an answer too, and it is the person's to give." })
   -- each condition, asked of the other actions on the same thing
   ++ T.conditions.flatMap (fun c =>
     match T.actions.find? fun a => (T.mentions a.name).contains c.name with
@@ -264,8 +286,11 @@ def problems (T : Table) : List String :=
     (if acts.contains r.action then [] else [s!"{r.id} names the action `{r.action}`, which the table does not have"])
     ++ (if states.contains r.state then [] else [s!"{r.id} names the state \"{r.state}\", which the table does not have"])
     ++ (match r.outcome with
-      | .to x => if states.contains x then [] else [s!"{r.id} goes to the state \"{x}\", which the table does not have"]
+      | .to x => if !states.contains x then [s!"{r.id} goes to the state \"{x}\", which the table does not have"]
+        else if x == r.state then [s!"{r.id} goes to the state it is in; say `.unchanged`"] else []
       | _ => [])
+    ++ ((r.when.filter fun (c, v) => r.when.contains (c, !v)).map (·.1)).eraseDups.map (fun c =>
+      s!"{r.id} wants `{c}` both to hold and not to hold, so it never applies")
     ++ (r.when.filter fun (c, _) => !conds.contains c).map fun (c, _) => s!"{r.id} names the condition `{c}`, which the table does not have")
   ++ T.situations.filterMap (fun (a, s, v) =>
     let rs := T.rows.filter (covers · a s v)
@@ -276,6 +301,15 @@ def problems (T : Table) : List String :=
     s!"`{a.name}` is said not to depend on `{c}`, and a row of it does")
   ++ (T.final.filter fun (s, _) => !(T.exits s).isEmpty).map (fun (s, _) =>
     s!"\"{s}\" is said to be final, and a row leaves it")
+  ++ (conds.filter fun c => !T.rows.any fun r => r.when.any (·.1 == c)).map (fun c =>
+    s!"the condition `{c}` is listed and no row names it")
+  -- the other answers name states and conditions of the table too
+  ++ ((T.final.map (·.1) ++ T.stuck.map (·.1) ++ T.oneWay.flatMap (fun (s, t, _) => [s, t])).filter (!states.contains ·)).eraseDups.map (fun s =>
+    s!"`final`, `oneWay` or `stuck` names the state \"{s}\", which the table does not have")
+  ++ T.actions.flatMap (fun a => (a.ignores.filter fun (c, _) => !conds.contains c).map fun (c, _) =>
+    s!"`{a.name}` is said not to depend on `{c}`, which the table does not have")
+  ++ (T.oneWay.filter fun (s, t, _) => T.moves.any fun m => m.1 == t && m.2.1 == s).map (fun (s, t, _) =>
+    s!"from \"{s}\" to \"{t}\" is said to have no way back, and a row goes back")
 
 end Table
 
@@ -301,7 +335,7 @@ private def openOf (l : String) : List String := ((door.questions.filter (·.lis
 -- every state against every action: 2 × 2 for the action with a condition, 2 for the other; "unchanged" is not assumed
 #guard door.measure.lookup "cells" == some (6, 4)
 #guard (openOf "cells").head? == some
-  "When a wrong code is entered while the door is open, and it is not yet the third wrong code: what happens? No row says. \"Nothing changes\" is an answer too, and it is the person's to give."
+  "When a wrong code is entered while the door is open, and it is not yet the third wrong code: what happens? No row says. \"The door stays open\" is an answer too, and it is the person's to give."
 -- the condition of one action is asked of the other
 #guard openOf "conditions" == ["Whether it is the third wrong code decides what happens when a wrong code is entered. Does it make a difference when the right code is entered?"]
 -- lock without unlock, and a state nothing leaves
@@ -339,5 +373,23 @@ private def doorAnswered : Table :=
   == ["D-4, D-6 say different things for one situation: a wrong code is entered while the door is locked, and it is the third wrong code",
       "D-4, D-6 say different things for one situation: a wrong code is entered while the door is locked, and it is not yet the third wrong code"]
 #guard ({ doorAnswered with final := [("locked", .draft "sentence 3")] }).problems == ["\"locked\" is said to be final, and a row leaves it"]
+-- a name the table does not have, in an answer that is not a row
+#guard ({ doorAnswered with final := [("lokced", .draft "sentence 3")] }).problems
+  == ["`final`, `oneWay` or `stuck` names the state \"lokced\", which the table does not have"]
+-- a row that can never apply, a row that goes where it is, a condition nobody uses
+#guard ({ doorAnswered with
+    conditions := doorAnswered.conditions ++ [({ name := "night", yes := "it is night", no := "it is day" } : Cond)]
+    rows := doorAnswered.rows.drop 2 ++ [
+      ({ id := "D-1", action := "wrong_code", state := "open", when := [("third", true), ("third", false)], outcome := .to "locked", origin := .draft "1" } : Row),
+      { id := "D-2", action := "right_code", state := "open", outcome := .to "open", origin := .draft "1" }] }).problems
+  == ["D-1 wants `third` both to hold and not to hold, so it never applies", "D-2 goes to the state it is in; say `.unchanged`",
+      "the condition `night` is listed and no row names it"]
+-- two actions that make the same move are both ways out
+#guard ({ doorAnswered with
+    actions := doorAnswered.actions ++ [({ name := "master_key", say := "the master key is used" } : Act)]
+    rows := doorAnswered.rows ++ [
+      ({ id := "D-7", action := "master_key", state := "locked", outcome := .to "open", origin := .draft "1" } : Row)] }).exits "locked"
+  == ["right_code", "master_key"]
+#guard doorAnswered.worded.map (·.1) == ["who wrong_code", "input wrong_code: the code", "who right_code", "stuck open", "stuck locked"]
 
 end Spec

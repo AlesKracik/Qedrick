@@ -167,7 +167,8 @@
    "goal":
    "Alice asks for a reset link, and wrong passwords keep arriving before she uses it."}],
  "tables":
- [{"stuck":
+ [{"undecided": [{"when": [], "state": "reset pending", "action": "login"}],
+   "stuck":
    [{"text": "it stays open.",
      "state": "open",
      "source": "confirmed by the product owner, 2026-11-28",
@@ -423,7 +424,7 @@
    "open":
    [{"list": "cells",
      "ask":
-     "When the right password is given at sign-in while the account is reset pending: what happens? No row says. \"Nothing changes\" is an answer too, and it is the person's to give."},
+     "When the right password is given at sign-in while the account is reset pending: what happens? No row says. \"The account stays reset pending\" is an answer too, and it is the person's to give."},
     {"list": "never arrives",
      "ask":
      "The account is reset pending. What if nothing that takes it out of there ever arrives (a wrong password is given at sign-in; a new password is set with the reset link)? Does it stay reset pending for ever, or does something end the wait?"},
@@ -449,6 +450,67 @@
     {"open": 0, "name": "inputs", "items": 5},
     {"open": 1, "name": "never arrives", "items": 3},
     {"open": 1, "name": "inferred", "items": 38}],
+   "carried":
+   [{"text":
+     "When the right password is given at sign-in: anyone who can reach the sign-in page may do that.",
+     "by":
+     "Who may take an action is not modelled: every action arrives as allowed. That anyone at the sign-in page may sign in or ask for a link, that only the holder of the link may set a new password, and that only an administrator may unlock an account, is said in the table and checked nowhere.",
+     "answer": "who login"},
+    {"text":
+     "When the right password is given at sign-in and the email address does not fit: a malformed address is refused before it gets here; an address no account goes by is the state \"no account\".",
+     "by":
+     "A malformed email address is not modelled: an address arrives well formed, and either an account goes by it or none does.",
+     "answer": "input login: the email address"},
+    {"text":
+     "When a wrong password is given at sign-in: anyone who can reach the sign-in page may do that.",
+     "by":
+     "Who may take an action is not modelled: every action arrives as allowed. That anyone at the sign-in page may sign in or ask for a link, that only the holder of the link may set a new password, and that only an administrator may unlock an account, is said in the table and checked nowhere.",
+     "answer": "who login_failed"},
+    {"text":
+     "When a wrong password is given at sign-in and the email address does not fit: a malformed address is refused before it gets here; an address no account goes by is the state \"no account\".",
+     "by":
+     "A malformed email address is not modelled: an address arrives well formed, and either an account goes by it or none does.",
+     "answer": "input login_failed: the email address"},
+    {"text":
+     "When a reset link is asked for: anyone who can reach the sign-in page may do that.",
+     "by":
+     "Who may take an action is not modelled: every action arrives as allowed. That anyone at the sign-in page may sign in or ask for a link, that only the holder of the link may set a new password, and that only an administrator may unlock an account, is said in the table and checked nowhere.",
+     "answer": "who request_reset"},
+    {"text":
+     "When a reset link is asked for and the email address does not fit: a malformed address is refused before it gets here; an address no account goes by is the state \"no account\".",
+     "by":
+     "A malformed email address is not modelled: an address arrives well formed, and either an account goes by it or none does.",
+     "answer": "input request_reset: the email address"},
+    {"text":
+     "When a new password is set with the reset link: whoever holds the reset link may do that.",
+     "by":
+     "Who may take an action is not modelled: every action arrives as allowed. That anyone at the sign-in page may sign in or ask for a link, that only the holder of the link may set a new password, and that only an administrator may unlock an account, is said in the table and checked nowhere.",
+     "answer": "who complete_reset"},
+    {"text":
+     "When a new password is set with the reset link and the reset link does not fit: a link that is not the account's latest is refused.",
+     "by":
+     "The reset link itself is not modelled, nor are the password rules: a new password that is set is one that came with the account's latest link and keeps the rules.",
+     "answer": "input complete_reset: the reset link"},
+    {"text":
+     "When a new password is set with the reset link and the new password does not fit: a password that breaks the password rules is refused, and the reset stays pending.",
+     "by":
+     "The reset link itself is not modelled, nor are the password rules: a new password that is set is one that came with the account's latest link and keeps the rules.",
+     "answer": "input complete_reset: the new password"},
+    {"text":
+     "When the account is unlocked by hand: an administrator may do that.",
+     "by":
+     "Who may take an action is not modelled: every action arrives as allowed. That anyone at the sign-in page may sign in or ask for a link, that only the holder of the link may set a new password, and that only an administrator may unlock an account, is said in the table and checked nowhere.",
+     "answer": "who unlock"},
+    {"text":
+     "When the account is open and nothing that takes it out of there arrives: it stays open.",
+     "by":
+     "Time is not modelled: nothing happens to an account unless one of the five actions arrives.",
+     "answer": "stuck open"},
+    {"text":
+     "When the account is locked and nothing that takes it out of there arrives: it stays locked until an administrator unlocks it or a reset link is asked for.",
+     "by":
+     "Time is not modelled: nothing happens to an account unless one of the five actions arrives.",
+     "answer": "stuck locked"}],
    "bound": true,
    "actions":
    [{"who":
@@ -553,11 +615,9 @@
  "readAt": [],
  "questions":
  [{"text":
-   "`login \"alice\"` is refused after request_reset \"alice\", and no requirement covers that. Is refusing right there?"},
-  {"text":
    "Whether 5 action(s) can interleave with other events inside the implementation, or are atomic, is not decided: `login`, `login_failed`, `request_reset`, `complete_reset`, `unlock`. For existing code, read it from the code (what runs in one transaction, under which lock) and say so in `atomic`; otherwise it is the person's decision."},
   {"text":
-   "The account table, cells: When the right password is given at sign-in while the account is reset pending: what happens? No row says. \"Nothing changes\" is an answer too, and it is the person's to give."},
+   "The account table, cells: When the right password is given at sign-in while the account is reset pending: what happens? No row says. \"The account stays reset pending\" is an answer too, and it is the person's to give."},
   {"text":
    "The account table, never arrives: The account is reset pending. What if nothing that takes it out of there ever arrives (a wrong password is given at sign-in; a new password is set with the reset link)? Does it stay reset pending for ever, or does something end the wait?"},
   {"text":
@@ -862,5 +922,8 @@
   "Accounts are made and removed elsewhere: alice has hers from the start, and mallory never gets one.",
   "Checking the password is outside the model: a sign-in arrives already known to be right or wrong.",
   "The reset link itself is not modelled, nor are the password rules: a new password that is set is one that came with the account's latest link and keeps the rules.",
+  "A malformed email address is not modelled: an address arrives well formed, and either an account goes by it or none does.",
+  "Who may take an action is not modelled: every action arrives as allowed. That anyone at the sign-in page may sign in or ask for a link, that only the holder of the link may set a new password, and that only an administrator may unlock an account, is said in the table and checked nowhere.",
+  "Time is not modelled: nothing happens to an account unless one of the five actions arrives.",
   "Sending the email with the link is not modelled, nor is what the person is told: that sign-in and a request for a link answer the same whether or not there is an account is the product owner's answer, and nothing here checks it."],
  "area": "account"}

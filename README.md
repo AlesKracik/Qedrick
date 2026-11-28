@@ -119,7 +119,8 @@ A part says what it requires as decision tables, one per kind of thing with a li
 
 Nothing in a table is a silent default.
 
-- **An empty cell is a question.** "Nothing changes" is an answer like any other, and a person gives it. It is never assumed.
+- **An empty cell is a question.** "The account stays open" is an answer like any other, and a person gives it. It is never assumed. It says that the thing stays in its state, not that nothing else happens: what else the action does is the row's note, with a check of its own.
+- **An answer in words is carried by something.** Who may take an action, what happens to an input that does not fit, and what happens when nothing arrives are sentences. For each, the part names the requirement that makes it true or the assumption that says it is not modelled, and the checker asks about one that has neither. "Final" and "no way back" are checked on every step of the search.
 - **Every answer says where it comes from**: the draft, a person who confirmed it, or the agent who inferred it. What the agent inferred stays an open question until a person confirms it.
 
 Discovery is what finds requirements nobody wrote down. From each table the checker makes finite checklists, and every item is either answered in the table or a question for the person:
