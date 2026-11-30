@@ -593,6 +593,11 @@ structure Area (σ α : Type) where
   /-- Per action name: the decision on whether it can interleave with other
   events inside the implementation. A missing entry is an open question. -/
   atomic : List (String × String) := []
+  /-- Per requirement that fixes the whole outcome where other requirements speak too: the
+  person's decision that both sides stay, with who decided, when, and what each side says that
+  the other does not. The checker cannot tell said twice from said beside each other, so it
+  asks until the decision is here. -/
+  beside : List (String × String) := []
   /-- The journeys of a part that is outlined and not modelled yet, by name only: the business
   case and who starts it. They are shown as named, not told. -/
   named : List (String × String) := []
@@ -1438,12 +1443,13 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
   -- required. The checker cannot tell which; it asks once for each requirement that covers others.
   for a in (f.covered.map (·.2)).eraseDups do
     let under := (f.covered.filter (·.2 == a)).filterMap fun (b, _) => (A.requirements[b]?).map (·.id)
-    if let some q := A.requirements[a]? then
+    if let some q := (A.requirements[a]?).filter fun q => !A.beside.any (·.1 == q.id) then
       questions := questions.push
         (s!"{q.id} already fixes the whole outcome wherever {under.length} other requirement(s) speak ({", ".intercalate (under.take 12)}"
           ++ (if under.length > 12 then ", …" else "") ++ "): it refuses there, or it holds for the state the step leads to and for no other state near it. "
           ++ s!"So they say nothing {q.id} does not. One requirement for a situation is enough: are they said twice (remove them), "
-          ++ s!"or does {q.id} only restate what the model does, and they are what is required?", none)
+          ++ s!"or does {q.id} only restate what the model does, and they are what is required? "
+          ++ "When both sides stay, narrow the one that restates, and record the decision in `beside`.", none)
   -- open questions, one per action name
   let distinct := names.foldl (fun acc n => if acc.contains n then acc else acc.push n) #[]
   for n in distinct do
@@ -1689,6 +1695,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     ("questions", .arr <| questions.map fun (text, run) => withSteps full run [("text", .str text)]),
     ("tables", .arr (A.tables.map tableJson).toArray),
     ("atomic", Json.mkObj (A.atomic.map fun (n, d) => (n, .str d))),
+    ("beside", Json.mkObj (A.beside.map fun (n, d) => (n, .str d))),
     ("assumptions", .arr (A.assumptions.map .str).toArray),
     ("named", .arr (A.named.map fun (t, by_) => Json.mkObj [("title", .str t), ("by", .str by_)]).toArray),
     ("readAt", if full then .arr readAt else .arr (A.readAt.map fun (r, c) => Json.mkObj [("repo", .str r), ("commit", .str c)]).toArray),

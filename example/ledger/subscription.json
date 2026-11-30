@@ -264,7 +264,7 @@
    ["notice bob", "system.noticeSentTo(\"bob\")"],
    ["unanswered tries bob", "system.unansweredTries(\"bob\")"]],
   "level": 4,
-  "inputs": "16747606092722440802",
+  "inputs": "8733751721344555776",
   "actions":
   {"request_refund": "system.requestRefund({0})",
    "expire_period": "system.expirePeriod({0})",
@@ -382,6 +382,7 @@
    "level": 1,
    "kind": "requirement",
    "id": "REQ-006"}],
+ "beside": {},
  "atomic": {},
  "assumptions":
  ["Two customers (alice, bob) stand for any number; each already has an active subscription.",

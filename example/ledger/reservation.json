@@ -271,7 +271,7 @@
    ["status s3", "system.status('s3')"],
    ["owner s3", "system.owner('s3')"]],
   "level": 4,
-  "inputs": "18401197301841956651",
+  "inputs": "14082493327927583052",
   "actions":
   {"tick": "clock.tick()",
    "hold": "system.hold({0}, {1})",
@@ -374,6 +374,7 @@
    "level": 2,
    "kind": "requirement",
    "id": "REQ-009"}],
+ "beside": {},
  "atomic": {},
  "assumptions":
  ["Three seats and two customers (alice, bob) stand for any number; three seats are needed to show the limit of two holds.",

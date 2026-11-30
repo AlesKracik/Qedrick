@@ -767,6 +767,10 @@ function render(a, only) {
   if (at.length) { const tb = h("tbody"); at.forEach(([k, v]) => tb.append(h("tr", "", h("td", "f act", k), h("td", "", v))));
     sec("Concurrency decisions", at.length, "", 0, "Decided, with the reason: whether an action can interleave with others inside the implementation.")
       .append(h("div", "tw", h("table", "", tb))); }
+  const bs = Object.entries(a.beside || {});
+  if (bs.length) { const tb = h("tbody"); bs.forEach(([k, v]) => tb.append(h("tr", "", h("td", "f act", k), h("td", "", v))));
+    sec("Requirements said beside each other", bs.length, "", 0, "Decided, with the reason: a requirement that fixes the whole outcome where others speak too, and both sides stay.")
+      .append(h("div", "tw", h("table", "", tb))); }
   root.append(det);
   return root;
 }
