@@ -148,6 +148,7 @@
    "journey": "J-002",
    "id": "W-004",
    "goal": "Alice buys a seat and later gives it back."}],
+ "tables": [],
  "surface": [],
  "search":
  {"states": 2436,
@@ -270,7 +271,7 @@
    ["status s3", "system.status('s3')"],
    ["owner s3", "system.owner('s3')"]],
   "level": 4,
-  "inputs": "14517965877195759087",
+  "inputs": "90561639865981674",
   "actions":
   {"tick": "clock.tick()",
    "hold": "system.hold({0}, {1})",

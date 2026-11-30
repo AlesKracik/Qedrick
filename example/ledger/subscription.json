@@ -97,6 +97,7 @@
    "journey": "J-001",
    "id": "W-003",
    "goal": "The provider never answers Alice's cancellation."}],
+ "tables": [],
  "surface": [],
  "search":
  {"states": 144,
@@ -265,7 +266,7 @@
    ["notice bob", "system.noticeSentTo(\"bob\")"],
    ["unanswered tries bob", "system.unansweredTries(\"bob\")"]],
   "level": 4,
-  "inputs": "15753833709440525260",
+  "inputs": "12852070893680803992",
   "actions":
   {"request_refund": "system.requestRefund({0})",
    "expire_period": "system.expirePeriod({0})",

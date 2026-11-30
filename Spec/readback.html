@@ -55,6 +55,10 @@ button:focus-visible,.trace:focus-visible{outline:2px solid var(--acc);outline-o
 .st.ref{border-style:dashed;border-color:var(--bad);color:var(--bad)}.st.ref.cur{background:var(--bad);color:#fff}
 .ctl{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:13px}
 .tw{overflow-x:auto}
+.dt td,.dt th{vertical-align:top}.dt td.open{background:var(--warnb)}.dt .cell{margin:0 0 6px}.dt .cell:last-child{margin:0}
+.dt .oc{font-weight:600}.dt .oc.refused{color:var(--bad)}.dt .cw{display:block;font-size:12px;color:var(--mut)}
+.og{font-size:11px;border-radius:8px;padding:0 6px;border:1px solid currentColor;white-space:nowrap;margin-left:6px}
+.og.draft{color:var(--mut)}.og.confirmed{color:var(--ok)}.og.inferred{color:var(--warn);background:var(--warnb);font-weight:700}
 table{border-collapse:collapse;width:100%;background:var(--surf);font-size:13px}
 td,th{border:1px solid var(--line);padding:3px 8px;text-align:left;vertical-align:top}
 td.v{word-break:break-word}td.f{white-space:nowrap;width:1%}
@@ -668,6 +672,44 @@ function render(a, only) {
     shown.forEach(x => ul.append(h("li", "", D && D.as.has(x) ? h("span", "badge new", "new") : null, D && D.as.has(x) ? " " : "", x)));
     gas.forEach(x => ul.append(h("li", "gone", h("span", "badge below", "dropped"), " ", x)));
     S.append(ul); hid(S, asm.length - shown.length); }
+  // The decision tables: every state against every action, each answer with where it comes from.
+  // A cell no row fills is open: nothing is assumed, not even that nothing changes.
+  const tbs = a.tables || [];
+  if (tbs.length) {
+    const nOpen = tbs.reduce((k, t) => k + t.open.length, 0), nBad = tbs.reduce((k, t) => k + t.problems.length, 0);
+    const S = sec("Decision tables", tbs.length, nBad ? nBad + " wrong" : nOpen ? nOpen + " open" : "", 0,
+      "What each action does in each state of a thing. Every answer says where it comes from: the draft, a person, or the agent. What the agent inferred stays a question until a person confirms it, and an empty cell is a question too.");
+    const og = x => h("span", "og " + x.origin, x.origin === "inferred" ? "inferred, not confirmed" : x.origin);
+    const tip = (e, x) => { e.title = x.source || ""; return e; };
+    tbs.forEach(t => {
+      S.append(h("h3", "", "The " + t.entity + (t.bound ? "" : " (a draft: not checked on a model yet)")));
+      S.append(h("p", "sub", t.checklists.map(c => c.name + ": " + (c.items - c.open) + " of " + c.items).join("  ·  ") + "  answered"));
+      t.problems.forEach(x => S.append(h("div", "row failed", x)));
+      const tb = h("tbody");
+      t.states.forEach(st => { const tr = h("tr", "", h("td", "f", st));
+        t.actions.forEach(ac => { const rs = t.rows.filter(r => r.state === st && r.action === ac.name);
+          const un = (t.undecided || []).filter(u => u.state === st && u.action === ac.name);
+          const td = h("td", un.length ? "open" : "");
+          un.forEach(u => td.append(h("div", "cell", u.when.length ? h("span", "cw", u.when.join(", and ")) : null, h("b", "", "? not decided"))));
+          rs.forEach(r => td.append(tip(h("div", "cell",
+            r.when.length ? h("span", "cw", r.when.map(w => w[2]).join(", and ")) : null,
+            h("span", "oc " + r.outcome, r.outcome === "to" ? "→ " + r.to : r.outcome === "unchanged" ? "stays " + st : "refused"),
+            og(r), r.note ? h("span", "cw", r.note) : null, h("span", "cw mono", r.id)), r)));
+          tr.append(td); });
+        tb.append(tr); });
+      S.append(h("div", "tw dt", h("table", "", h("thead", "", h("tr", "", h("th", "", "while the " + t.entity + " is"),
+        t.actions.map(ac => h("th", "", ac.say, h("div", "cnt mono", ac.name))))), tb)));
+      const ul = h("ul", "asm"), li = (text, x) => ul.append(tip(h("li", "", text, og(x)), x));
+      t.actions.forEach(ac => { if (ac.who) li("Who: when " + ac.say + ", " + ac.who.text + " may do that.", ac.who);
+        ac.inputs.forEach(i => { if (i.misfit) li("When " + ac.say + " and " + i.name + " does not fit: " + i.misfit.text, i.misfit); });
+        ac.ignores.forEach(i => { const c = t.conditions.find(c => c.name === i.condition);
+          li("Whether " + (c ? c.yes : i.condition) + " makes no difference when " + ac.say + ".", i); }); });
+      t.final.forEach(x => li("Nothing takes the " + t.entity + " out of " + x.state + ".", x));
+      t.oneWay.forEach(x => li("From " + x.from + " to " + x.to + " there is no way back.", x));
+      t.stuck.forEach(x => li("When the " + t.entity + " is " + x.state + " and nothing that takes it out arrives: " + x.text, x));
+      if (ul.children.length) S.append(h("details", "sub", h("summary", "", "the other answers (" + ul.children.length + ")"), ul));
+      if (t.open.length) { const ol = h("ul", "asm"); t.open.forEach(q => ol.append(h("li", "", h("b", "", q.list + ": "), q.ask)));
+        S.append(h("h3", "", "Open in this table"), ol); } }); }
   const sf = a.surface || [];
   if (sf.length) { const out = sf.filter(e => e.status === "left out").length, md = sf.filter(e => e.status === "modelled").length,
       ri = sf.filter(e => e.status === "ruled in").length, two = sf.filter(clash).length, nr = sf.filter(e => e.status === "not read").length, rn = sf.filter(e => e.status === "read, not modelled").length;

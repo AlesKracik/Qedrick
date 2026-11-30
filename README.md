@@ -84,6 +84,7 @@ Everything about one piece of a system lives in an **area**. An area that is too
 | Model | The state, the actions, and one function `step : action → state → new state or refused` |
 | Invariants | What must hold in every reachable state |
 | Requirements | "When this holds and that action arrives, the system shall …" or "… shall refuse" |
+| Decision tables | The requirements as a grid: per kind of thing, what every action does in every state. Each row is a requirement, and the questions about what is missing are generated from the table |
 | Journeys | The business cases a person recognises the area by, each as its usual course: steps in order, a loop where a step repeats, and every way the system turns a step down |
 | State machines | The principal state machines: one per kind of thing with a life of its own, generic over all instances, drawn from what the search saw |
 | Walkthroughs | Specific runs worth knowing, told moment by moment in the person's words, with the outcome checked where it matters: a failure and what follows, a boundary, a message that arrives twice |
@@ -111,6 +112,33 @@ Each claim is reported at the strongest level it reached. The claim never change
 | 5 | Not verified | The requirement never applied, or the claim is violated |
 
 Invariants are expected to reach level 1 and requirements level 2. Anything weaker is shown as "below target". A requirement can carry a proof as well (`proven` in the area), and is then reported as proven for all sizes and steps; `/spec` tries it for every requirement, critical or not, once the search is clean: most are proven by one line, and the attempt finds claims that hold only because of the scope.
+
+### Decision tables and discovery
+
+A part says what it requires as decision tables, one per kind of thing with a life of its own (an account, a session, a run). A table has the thing's states, the actions on it, the conditions that can decide an action, and rows: this action, in this state, under these conditions, takes the thing to that state, leaves it as it is, or is refused. Bound to the model, every row is a requirement like any other, so the search checks the tables as it checks all requirements: a step that no row covers comes back as a question with the run that reaches it (completeness), and a row the model does not keep comes back as a violation (consistency). Two rows that decide one situation differently fail the check before any search.
+
+Nothing in a table is a silent default.
+
+- **An empty cell is a question.** "The account stays open" is an answer like any other, and a person gives it. It is never assumed. It says that the thing stays in its state, not that nothing else happens: what else the action does is the row's note, with a check of its own.
+- **An answer in words is carried by something.** Who may take an action, what happens to an input that does not fit, and what happens when nothing arrives are sentences. For each, the part names the requirement that makes it true or the assumption that says it is not modelled, and the checker asks about one that has neither. "Final" and "no way back" are checked on every step of the search.
+- **Every answer says where it comes from**: the draft, a person who confirmed it, or the agent who inferred it. What the agent inferred stays an open question until a person confirms it.
+
+Discovery is what finds requirements nobody wrote down. From each table the checker makes finite checklists, and every item is either answered in the table or a question for the person:
+
+| Checklist | What it asks |
+|---|---|
+| cells | every state against every action, under every combination of the conditions that action depends on |
+| conditions | a condition that decides one action: does it make a difference to each other action on the same thing? |
+| ways out | what takes the thing out of each state, or is the state final? |
+| opposites | for every move from one state to another, what takes it back (lock and unlock), or is there no way back? |
+| who | who may take each action |
+| inputs | for each input of an action, what happens when it does not fit: missing, malformed, naming nothing the system knows |
+| never arrives | for each state, what happens when nothing that leaves it ever arrives |
+| inferred | everything the agent filled in and nobody confirmed |
+
+The lists are finite, so how much is open is a number: the check line says `3 of 89 checklist items open`, the ledger records the count per list, and the readback draws each table as a grid with the origin of every cell. A table can be drawn from a draft before there is any model (`Spec.outline ... (tables := [...])`); its questions are asked all the same.
+
+`example/Areas/Account` is the worked example: a draft of four sentences about sign-in, lockout and password reset (`Account/Draft.lean`, with what discovery asks about it, among it the email address that fits no account, which the draft never mentions), and the table after the answers, bound to a model.
 
 ### Journeys and walkthroughs
 
