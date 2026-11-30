@@ -1272,20 +1272,16 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
             ("status", .str (if went.isEmpty then "failed" else "ok")), ("only", .arr only.toArray), ("steps", .arr steps)]
         rows := rows.push <| Json.mkObj [("say", .str stage.say), ("asChosen", .bool stage.tied), ("ways", .arr ways)]
     -- What a step says it does must be in a requirement: code is written from the model and its
-    -- requirements, not from the sentences. A step with no requirement, or one that takes the
-    -- same actions under the same requirements as a step that says something else, is told
-    -- apart from it in words only. (One requirement may cover two steps that take two actions.)
-    let same (a b : List String) : Bool := a.all b.contains && b.all a.contains
-    let bare := said.filter fun (say, reqs, acts) =>
-      reqs.isEmpty || said.any fun (o, rs, as) => o != say && same reqs rs && same acts as
+    -- requirements, not from the sentences. So some requirement speaks at every step. It need not
+    -- be the step's own: one requirement may cover several steps.
+    let bare := said.filter fun (_, reqs, _) => reqs.isEmpty
     if ok && !bare.isEmpty then
       let short (t : String) : String := if t.length > 70 then (t.take 70).trimRight ++ "…" else t
       questions := questions.push
-        (s!"In {j.id}, {bare.length} of {said.length} steps have no requirement of their own: none speaks at the step, or the step "
-          ++ s!"takes the same actions under the same requirements as a step that says something else, so what it does is said in its sentence only ("
+        (s!"In {j.id}, no requirement speaks at {bare.length} of {said.length} steps, so what they do is said in their sentences only ("
           ++ "; ".intercalate ((bare.take 3).map fun (t, _, _) => s!"\"{short t}\"") ++ (if bare.length > 3 then "; …" else "")
-          ++ "). Code written from the requirements will not do it. Give each such step a requirement that says what it does, "
-          ++ "on a state the model keeps, or join it with the step it cannot be told apart from.", none)
+          ++ "). Code written from the requirements will not do it. Give each such step a requirement that covers it, "
+          ++ "on a state the model keeps; one requirement may cover several steps.", none)
     let status := if ok then "ok" else "failed"
     -- A journey begins where something comes in: a person's request, a call or message from
     -- outside, a schedule. One that begins with a way in another part owns is what follows
