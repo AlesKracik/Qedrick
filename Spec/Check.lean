@@ -598,6 +598,12 @@ structure Area (σ α : Type) where
   the other does not. The checker cannot tell said twice from said beside each other, so it
   asks until the decision is here. -/
   beside : List (String × String) := []
+  /-- Per journey step that says something else than an earlier step with the same action, the
+  same values and the same requirements: the decision that the two are told apart by the state
+  the action meets, with who decided, when, and what in the state it is. The step is named by
+  its sentence. The checker cannot see what a requirement reads from the state, so it asks
+  until the decision is here. -/
+  apart : List (String × String) := []
   /-- The journeys of a part that is outlined and not modelled yet, by name only: the business
   case and who starts it. They are shown as named, not told. -/
   named : List (String × String) := []
@@ -1334,7 +1340,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     -- are not compared: they are alternatives, and often end in the same step.
     let same (a b : List String) : Bool := a.all b.contains && b.all a.contains
     let alike := said.zipIdx.filterMap fun ((say, reqs, acts, mv, at_, way), k) =>
-      if reqs.isEmpty then none else
+      if reqs.isEmpty || A.apart.any (·.1 == say) then none else
       ((said.take k).find? fun (_, rs, as, m, at', way') =>
         !rs.isEmpty && same reqs rs && same acts as && m == mv && !(at' == at_ && way' != way)).map fun (o, _, _, _, _, _) => (o, say)
     if ok && !alike.isEmpty then
@@ -1345,7 +1351,8 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
           ++ "; ".intercalate ((alike.take 3).map fun (o, t) => s!"\"{short o}\" and \"{short t}\"") ++ (if alike.length > 3 then "; …" else "")
           ++ "). What the second does differently is said in its sentence only. Are they one step? Otherwise the difference belongs in the model: "
           ++ "a state it keeps that the two steps change differently, with the requirement that covers them saying so. "
-          ++ "Do not add a second requirement for the same situation.", none)
+          ++ "Do not add a second requirement for the same situation. Where the state the action meets already tells them apart, "
+          ++ "and the requirement that covers them says so, record that decision in `apart`.", none)
     let status := if ok then "ok" else "failed"
     -- A journey begins where something comes in: a person's request, a call or message from
     -- outside, a schedule. One that begins with a way in another part owns is what follows
@@ -1697,6 +1704,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     ("tables", .arr (A.tables.map tableJson).toArray),
     ("atomic", Json.mkObj (A.atomic.map fun (n, d) => (n, .str d))),
     ("beside", Json.mkObj (A.beside.map fun (n, d) => (n, .str d))),
+    ("apart", Json.mkObj (A.apart.map fun (n, d) => (n, .str d))),
     ("assumptions", .arr (A.assumptions.map .str).toArray),
     ("named", .arr (A.named.map fun (t, by_) => Json.mkObj [("title", .str t), ("by", .str by_)]).toArray),
     ("readAt", if full then .arr readAt else .arr (A.readAt.map fun (r, c) => Json.mkObj [("repo", .str r), ("commit", .str c)]).toArray),

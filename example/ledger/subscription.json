@@ -264,7 +264,7 @@
    ["notice bob", "system.noticeSentTo(\"bob\")"],
    ["unanswered tries bob", "system.unansweredTries(\"bob\")"]],
   "level": 4,
-  "inputs": "2149180449758965108",
+  "inputs": "17988100411832374411",
   "actions":
   {"request_refund": "system.requestRefund({0})",
    "expire_period": "system.expirePeriod({0})",
@@ -388,4 +388,5 @@
  ["Two customers (alice, bob) stand for any number; each already has an active subscription.",
   "The billing provider is outside the model: its answer to a cancellation (accepted, declined, no answer) arrives as part of the action.",
   "Refunds are never issued in this area; asking for one is always turned down."],
- "area": "subscription"}
+ "area": "subscription",
+ "apart": {}}

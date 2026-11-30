@@ -771,6 +771,10 @@ function render(a, only) {
   if (bs.length) { const tb = h("tbody"); bs.forEach(([k, v]) => tb.append(h("tr", "", h("td", "f act", k), h("td", "", v))));
     sec("Requirements said beside each other", bs.length, "", 0, "Decided, with the reason: a requirement that fixes the whole outcome where others speak too, and both sides stay.")
       .append(h("div", "tw", h("table", "", tb))); }
+  const ap = Object.entries(a.apart || {});
+  if (ap.length) { const tb = h("tbody"); ap.forEach(([k, v]) => tb.append(h("tr", "", h("td", "", k), h("td", "", v))));
+    sec("Steps the state tells apart", ap.length, "", 0, "Decided, with the reason: a step that says something else than an earlier step with the same action, because of the state it meets.")
+      .append(h("div", "tw", h("table", "", tb))); }
   root.append(det);
   return root;
 }
