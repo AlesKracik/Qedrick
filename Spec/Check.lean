@@ -1287,7 +1287,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
           (js, reqs, td, st, mv)
       if stage.ways.isEmpty then
         for (js, reqs, td, st, mv) in shown main do
-          if !st.actions.isEmpty && !said.any (·.1 == st.say) then said := said ++ [(st.say, reqs, (st.actions.map (actionName ∘ label)).eraseDups, mv, i, "")]
+          if !st.actions.isEmpty && !said.any (·.1 == st.say) then said := said ++ [(st.say, reqs, (st.actions.map label).eraseDups, mv, i, "")]
           told := told ++ reqs
           leaves := leaves ++ td.map (·, j.id)
           rows := rows.push js
@@ -1301,7 +1301,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
           if went.isEmpty then ok := false
           let mut steps : Array Json := #[]
           for (js, reqs, td, st, mv) in shown ((went.head? <|> mine.head?).getD main) do
-            if !st.actions.isEmpty && !said.any (·.1 == st.say) then said := said ++ [(st.say, reqs, (st.actions.map (actionName ∘ label)).eraseDups, mv, i, w.name)]
+            if !st.actions.isEmpty && !said.any (·.1 == st.say) then said := said ++ [(st.say, reqs, (st.actions.map label).eraseDups, mv, i, w.name)]
             told := told ++ reqs
             leaves := leaves ++ td.map (·, j.id)
             steps := steps.push js
@@ -1326,8 +1326,9 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
           ++ "; ".intercalate ((bare.take 3).map fun (t, _, _, _, _, _) => s!"\"{short t}\"") ++ (if bare.length > 3 then "; …" else "")
           ++ "). Code written from the requirements will not do it. Give each such step a requirement that covers it, "
           ++ "on a state the model keeps; one requirement may cover several steps.", none)
-    -- Two steps that say different things and that the model cannot tell apart: the same kinds of
-    -- action, the same requirements at work, the same moves in the part's state machines. Their
+    -- Two steps that say different things and that the model cannot tell apart: the same actions
+    -- with the same values (two steps of one kind of action with different values are told apart
+    -- by the values), the same requirements at work, the same moves in the part's state machines. Their
     -- difference is in the sentences only. A second requirement for the same situation does not
     -- mend that; a state the model keeps does, or the steps are one step. Two ways of one choice
     -- are not compared: they are alternatives, and often end in the same step.
@@ -1339,7 +1340,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     if ok && !alike.isEmpty then
       let short (t : String) : String := if t.length > 60 then (t.take 60).trimRight ++ "…" else t
       questions := questions.push
-        (s!"In {j.id}, {alike.length} step(s) say something else than an earlier step and the model cannot tell the two apart: the same kind of action, "
+        (s!"In {j.id}, {alike.length} step(s) say something else than an earlier step and the model cannot tell the two apart: the same action with the same values, "
           ++ "the same requirements, the same moves in the state machines ("
           ++ "; ".intercalate ((alike.take 3).map fun (o, t) => s!"\"{short o}\" and \"{short t}\"") ++ (if alike.length > 3 then "; …" else "")
           ++ "). What the second does differently is said in its sentence only. Are they one step? Otherwise the difference belongs in the model: "
