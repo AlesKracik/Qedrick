@@ -844,13 +844,15 @@ private def search [Hashable σ] (A : Area σ α) (names : Array String)
         if speaking.length > 1 then
           let pairs := speaking.flatMap fun (qa, ja) => (speaking.filter (·.2 != ja)).map fun (qb, jb) => (qa, ja, qb, jb)
           for (_, ja, _, jb) in pairs do together := together.insert (jb, ja) (together.getD (jb, ja) 0 + 1)
-          if pairs.any fun (_, ja, _, jb) => !more.contains (jb, ja) then
+          -- a pair is tried at its first steps together only: trying costs a step of every action
+          let fresh (ja jb : Nat) : Bool := !more.contains (jb, ja) && together.getD (jb, ja) 0 ≤ 64
+          if pairs.any fun (_, ja, _, jb) => fresh ja jb then
             let near : List σ := match r with
               | some t => s :: t :: (A.actions.filterMap (A.step · s)) ++ (A.actions.filterMap (A.step · t))
               | none => []
             for (qa, ja, qb, jb) in pairs do
               let after := (r.map (hash ·)).getD fs
-              if !more.contains (jb, ja) && (qa.refused != qb.refused || near.any fun x => hash x != after && qa.shall s a x) then
+              if fresh ja jb && (qa.refused != qb.refused || near.any fun x => hash x != after && qa.shall s a x) then
                 more := more.insert (jb, ja)
         let g := 2 * i + (if r.isNone then 1 else 0)
         if speaking.isEmpty && gaps[g]!.isNone && !known s a then gaps := gaps.set! g (some fs)
@@ -1430,14 +1432,18 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
       else if on.isEmpty && !told.contains q.id then
         questions := questions.push
           (s!"{q.id} shows in no journey and no walkthrough. Is there a case in which it matters?", none)
-  -- one requirement for a situation is enough: a second one that asks nothing more says it twice
-  for b in (f.covered.map (·.1)).eraseDups do
-    let by_ := (f.covered.filter (·.1 == b)).filterMap fun (_, a) => (A.requirements[a]?).map (·.id)
-    if let some q := A.requirements[b]? then
+  -- One requirement for a situation is enough. Where one requirement fixes the whole outcome,
+  -- any other that speaks only there says nothing it does not: either the others say it twice,
+  -- or the one that fixes everything only restates the model and the others are what is
+  -- required. The checker cannot tell which; it asks once for each requirement that covers others.
+  for a in (f.covered.map (·.2)).eraseDups do
+    let under := (f.covered.filter (·.2 == a)).filterMap fun (b, _) => (A.requirements[b]?).map (·.id)
+    if let some q := A.requirements[a]? then
       questions := questions.push
-        (s!"{q.id} speaks only where {" and ".intercalate by_} {if by_.length == 1 then "speaks" else "speak"} too, and "
-          ++ s!"{if by_.length == 1 then "that one already fixes" else "each of those already fixes"} the whole outcome there (it refuses, or it holds for the state the step leads to and for no other state near it). "
-          ++ "One requirement for a situation is enough. Remove it, or say what it adds.", none)
+        (s!"{q.id} already fixes the whole outcome wherever {under.length} other requirement(s) speak ({", ".intercalate (under.take 12)}"
+          ++ (if under.length > 12 then ", …" else "") ++ "): it refuses there, or it holds for the state the step leads to and for no other state near it. "
+          ++ s!"So they say nothing {q.id} does not. One requirement for a situation is enough: are they said twice (remove them), "
+          ++ s!"or does {q.id} only restate what the model does, and they are what is required?", none)
   -- open questions, one per action name
   let distinct := names.foldl (fun acc n => if acc.contains n then acc else acc.push n) #[]
   for n in distinct do
