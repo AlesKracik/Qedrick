@@ -138,7 +138,7 @@ Discovery is what finds requirements nobody wrote down. From each table the chec
 
 The lists are finite, so how much is open is a number: the check line says `3 of 89 checklist items open`, the ledger records the count per list, and the readback draws each table as a grid with the origin of every cell. A table can be drawn from a draft before there is any model (`Spec.outline ... (tables := [...])`); its questions are asked all the same.
 
-`example/Areas/Account` is the worked example: a draft of four sentences about sign-in, lockout and password reset (`Account/Draft.lean`, with what discovery asks about it, among it the email address that fits no account, which the draft never mentions), and the table after the answers, bound to a model.
+`example/Areas/Auth` is the worked example. What it requires of an account (sign-in, lockout after five wrong passwords, unlocking) is one table bound to the model; what it requires of a session is still written by hand, so both forms stand side by side. The table holds only what its sources said. Where the model does something nobody said the row is marked as inferred, and what nobody answered is left open: 17 of its 41 checklist items are questions, among them what happens to a user name no account goes by, which no source mentions. The checks next to the table state what discovery asks.
 
 ### Journeys and walkthroughs
 

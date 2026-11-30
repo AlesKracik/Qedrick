@@ -42,7 +42,7 @@ class AuthService:
             raise AuthError("no such active session")
         return session
 
-    # REQ-001, REQ-005
+    # ACC-01 to ACC-04
     def login(self, user, sid):
         if user in self._locked:
             raise AuthError("account is locked")
@@ -53,7 +53,7 @@ class AuthService:
         self._sessions[sid] = Session(sid, user, self._clock())
         self._failed[user] = 0
 
-    # REQ-003, REQ-006
+    # ACC-05 to ACC-07
     def record_failed_login(self, user):
         if user in self._locked:
             raise AuthError("account is locked")
@@ -74,6 +74,7 @@ class AuthService:
             raise AuthError("session has not been idle long enough")
         self._end(session, "expired")
 
+    # ACC-08
     def unlock(self, user):
         if user not in self._locked:
             raise AuthError("account is not locked")

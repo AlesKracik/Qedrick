@@ -34,3 +34,4 @@ out/
 
 # Per-developer: where other repositories are checked out (repo_paths).
 .spec/local.json
+__pycache__/
