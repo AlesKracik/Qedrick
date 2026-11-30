@@ -759,6 +759,10 @@ private structure Found where
   edges : Std.HashSet (Nat × String × String × String)
   /-- For each thing that must not happen: the first state and action where it did. -/
   banFail : Array (Option (UInt64 × Nat))
+  /-- Requirements another requirement already covers, as (covered, by): wherever the first
+  speaks the second speaks too, and the second leaves nothing open there: both refuse, or the
+  second is satisfied by the state the step leads to and by no other state near it. -/
+  covered : List (Nat × Nat)
 
 /-- Of the requirements that can speak about `a` (with their positions), those
 whose `when` holds for doing it in `s`, where `why` is the area's reason for it. Asked for every state and action, and
@@ -782,6 +786,10 @@ private def search [Hashable σ] (A : Area σ α) (names : Array String)
   -- (`none`: refused). `known`: a step with no requirement that is already asked about elsewhere.
   let bansI := bans.zipIdx
   let mut banFail : Array (Option (UInt64 × Nat)) := bans.map fun _ => none
+  -- for two requirements that speak at one step: how often they do, as (b, a), and whether `b`
+  -- was seen to ask something `a` does not
+  let mut together : Std.HashMap (Nat × Nat) Nat := {}
+  let mut more : Std.HashSet (Nat × Nat) := {}
   let acts := A.actions.toArray
   let reqs := A.requirements.toArray
   let invs := A.invariants.toArray
@@ -827,6 +835,23 @@ private def search [Hashable σ] (A : Area σ α) (names : Array String)
             | none => q.refused
             | some t => !q.refused && q.shall s a t
           if !ok && reqFail[j]!.isNone then reqFail := reqFail.set! j (some (fs, i))
+        -- two requirements at one step: can one ask anything the other does not? Not when both
+        -- refuse, and not when the other fixes the whole outcome: it is satisfied by the state the
+        -- step leads to and by no other. What a requirement checks cannot be read, so "no other" is
+        -- tried on the states near the step: the state before, and where any action leads from the
+        -- state before and from the state after. One other state that satisfies it is enough to
+        -- say that it leaves something open, which the first may be about.
+        if speaking.length > 1 then
+          let pairs := speaking.flatMap fun (qa, ja) => (speaking.filter (·.2 != ja)).map fun (qb, jb) => (qa, ja, qb, jb)
+          for (_, ja, _, jb) in pairs do together := together.insert (jb, ja) (together.getD (jb, ja) 0 + 1)
+          if pairs.any fun (_, ja, _, jb) => !more.contains (jb, ja) then
+            let near : List σ := match r with
+              | some t => s :: t :: (A.actions.filterMap (A.step · s)) ++ (A.actions.filterMap (A.step · t))
+              | none => []
+            for (qa, ja, qb, jb) in pairs do
+              let after := (r.map (hash ·)).getD fs
+              if !more.contains (jb, ja) && (qa.refused != qb.refused || near.any fun x => hash x != after && qa.shall s a x) then
+                more := more.insert (jb, ja)
         let g := 2 * i + (if r.isNone then 1 else 0)
         if speaking.isEmpty && gaps[g]!.isNone && !known s a then gaps := gaps.set! g (some fs)
         for (b, k) in bansI do
@@ -847,7 +872,12 @@ private def search [Hashable σ] (A : Area σ α) (names : Array String)
               if !inv.holds t && invFail[j]!.isNone then invFail := invFail.set! j (some ft)
     if !stopped then depth := depth + 1
     frontier := next
-  return { seen, depth, exhaustive := !stopped, cut, invFail, reqFail, reqHits, reqAct, gaps, edges, banFail }
+  -- `b` is covered by `a`: `a` speaks wherever `b` does, and never leaves anything open there.
+  -- Of two that cover each other, the later one is the one named.
+  let covers (b a : Nat) : Bool := reqHits[b]! > 0 && together.getD (b, a) 0 == reqHits[b]! && !more.contains (b, a)
+  let covered := (together.toList.map (·.1)).filter (fun (b, a) => covers b a && !(covers a b && b < a))
+    |>.toArray.qsort (fun x y => x.1 < y.1 || (x.1 == y.1 && x.2 < y.2)) |>.toList
+  return { seen, depth, exhaustive := !stopped, cut, invFail, reqFail, reqHits, reqAct, gaps, edges, banFail, covered }
 
 /-- The actions leading from the initial state to the state with this fingerprint. -/
 private def pathTo (seen : Std.HashMap UInt64 (UInt64 × Nat)) (root : UInt64) :
@@ -1180,7 +1210,12 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     some (x.actions, Json.mkObj [("part", .str p.name), ("id", .str id), ("title", .str title), ("steps", .arr (says.map .str).toArray)])
   -- one run of a journey, with each choice taken one way: is every action accepted, and for every
   -- step that is taken, did it go and which requirements spoke
-  let walk (j : Journey α) (pick : List Nat) : Bool × List (List (Step α × Bool × List String)) := Id.run do
+  -- what a run of actions does to the part's state machines, with no particulars: for each kind
+  -- of thing, the moves between states its instances make ("account: unlocked → locked")
+  let moved (before after : σ) : List String :=
+    ((A.lifecycles.flatMap fun (kind, l) => ((l before).zip (l after)).filterMap fun (x, y) =>
+      if x != y then some s!"{kind}: {x} → {y}" else none).eraseDups.toArray.qsort (· < ·)).toList
+  let walk (j : Journey α) (pick : List Nat) : Bool × List (List (Step α × Bool × List String × List String)) := Id.run do
     let sts := j.steps.zip (j.ways pick)
     let mut s := A.init
     let mut ok := !j.steps.isEmpty
@@ -1188,11 +1223,12 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
       match A.step a s with
       | some t => s := t
       | none => ok := false
-    let mut out : List (List (Step α × Bool × List String)) := []
+    let mut out : List (List (Step α × Bool × List String × List String)) := []
     for (stage, w) in sts do
-      let mut row : List (Step α × Bool × List String) := []
+      let mut row : List (Step α × Bool × List String × List String) := []
       let steps := stage.taken A.step s w
       for st in steps do
+        let from_ := s
         let mut reqs : List String := []
         -- a step in which the person only looks goes when the part lists the read it names
         let mut went := !st.actions.isEmpty
@@ -1204,7 +1240,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
             s := t
           | none => went := false
         if !went then ok := false
-        row := row ++ [(st, went, reqs)]
+        row := row ++ [(st, went, reqs, moved from_ s)]
       out := out ++ [row]
     return (ok, out)
   for j in listed do
@@ -1216,8 +1252,9 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     let main := (good.head? <|> runs.head?).getD ([], (false, []))
     let mut ok := !good.isEmpty
     let mut rows : Array Json := #[]
-    -- what each step says, with the requirements that speak at it
-    let mut said : List (String × List String × List String) := []
+    -- what each step says, with the requirements that speak at it, the actions it takes and
+    -- what it does to the part's state machines
+    let mut said : List (String × List String × List String × List String × Nat × String) := []
     for (stage, i) in j.steps.zipIdx do
       -- one step as it went in the run that shows it
       let stepJson (st : Step α) (went : Bool) (reqs : List String) : Json × List String :=
@@ -1237,13 +1274,13 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
           ("repeats", .bool (st.actions.length > 1)),
           ("asTold", .bool went), ("requirements", .arr (reqs.map .str).toArray),
           ("turnedDown", .arr (turnedDown.map .str).toArray)], turnedDown)
-      let shown (run : List Nat × Bool × List (List (Step α × Bool × List String))) : List (Json × List String × List String × Step α) :=
-        (run.2.2[i]?.getD []).map fun (st, went, reqs) =>
+      let shown (run : List Nat × Bool × List (List (Step α × Bool × List String × List String))) : List (Json × List String × List String × Step α × List String) :=
+        (run.2.2[i]?.getD []).map fun (st, went, reqs, mv) =>
           let (js, td) := stepJson st went reqs
-          (js, reqs, td, st)
+          (js, reqs, td, st, mv)
       if stage.ways.isEmpty then
-        for (js, reqs, td, st) in shown main do
-          if !st.actions.isEmpty && !said.any (·.1 == st.say) then said := said ++ [(st.say, reqs, st.actions.map label)]
+        for (js, reqs, td, st, mv) in shown main do
+          if !st.actions.isEmpty && !said.any (·.1 == st.say) then said := said ++ [(st.say, reqs, (st.actions.map (actionName ∘ label)).eraseDups, mv, i, "")]
           told := told ++ reqs
           leaves := leaves ++ td.map (·, j.id)
           rows := rows.push js
@@ -1256,8 +1293,8 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
           let went := mine.filter (·.2.1)
           if went.isEmpty then ok := false
           let mut steps : Array Json := #[]
-          for (js, reqs, td, st) in shown ((went.head? <|> mine.head?).getD main) do
-            if !st.actions.isEmpty && !said.any (·.1 == st.say) then said := said ++ [(st.say, reqs, st.actions.map label)]
+          for (js, reqs, td, st, mv) in shown ((went.head? <|> mine.head?).getD main) do
+            if !st.actions.isEmpty && !said.any (·.1 == st.say) then said := said ++ [(st.say, reqs, (st.actions.map (actionName ∘ label)).eraseDups, mv, i, w.name)]
             told := told ++ reqs
             leaves := leaves ++ td.map (·, j.id)
             steps := steps.push js
@@ -1274,14 +1311,33 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     -- What a step says it does must be in a requirement: code is written from the model and its
     -- requirements, not from the sentences. So some requirement speaks at every step. It need not
     -- be the step's own: one requirement may cover several steps.
-    let bare := said.filter fun (_, reqs, _) => reqs.isEmpty
+    let bare := said.filter fun (_, reqs, _, _, _, _) => reqs.isEmpty
     if ok && !bare.isEmpty then
       let short (t : String) : String := if t.length > 70 then (t.take 70).trimRight ++ "…" else t
       questions := questions.push
         (s!"In {j.id}, no requirement speaks at {bare.length} of {said.length} steps, so what they do is said in their sentences only ("
-          ++ "; ".intercalate ((bare.take 3).map fun (t, _, _) => s!"\"{short t}\"") ++ (if bare.length > 3 then "; …" else "")
+          ++ "; ".intercalate ((bare.take 3).map fun (t, _, _, _, _, _) => s!"\"{short t}\"") ++ (if bare.length > 3 then "; …" else "")
           ++ "). Code written from the requirements will not do it. Give each such step a requirement that covers it, "
           ++ "on a state the model keeps; one requirement may cover several steps.", none)
+    -- Two steps that say different things and that the model cannot tell apart: the same kinds of
+    -- action, the same requirements at work, the same moves in the part's state machines. Their
+    -- difference is in the sentences only. A second requirement for the same situation does not
+    -- mend that; a state the model keeps does, or the steps are one step. Two ways of one choice
+    -- are not compared: they are alternatives, and often end in the same step.
+    let same (a b : List String) : Bool := a.all b.contains && b.all a.contains
+    let alike := said.zipIdx.filterMap fun ((say, reqs, acts, mv, at_, way), k) =>
+      if reqs.isEmpty then none else
+      ((said.take k).find? fun (_, rs, as, m, at', way') =>
+        !rs.isEmpty && same reqs rs && same acts as && m == mv && !(at' == at_ && way' != way)).map fun (o, _, _, _, _, _) => (o, say)
+    if ok && !alike.isEmpty then
+      let short (t : String) : String := if t.length > 60 then (t.take 60).trimRight ++ "…" else t
+      questions := questions.push
+        (s!"In {j.id}, {alike.length} step(s) say something else than an earlier step and the model cannot tell the two apart: the same kind of action, "
+          ++ "the same requirements, the same moves in the state machines ("
+          ++ "; ".intercalate ((alike.take 3).map fun (o, t) => s!"\"{short o}\" and \"{short t}\"") ++ (if alike.length > 3 then "; …" else "")
+          ++ "). What the second does differently is said in its sentence only. Are they one step? Otherwise the difference belongs in the model: "
+          ++ "a state it keeps that the two steps change differently, with the requirement that covers them saying so. "
+          ++ "Do not add a second requirement for the same situation.", none)
     let status := if ok then "ok" else "failed"
     -- A journey begins where something comes in: a person's request, a call or message from
     -- outside, a schedule. One that begins with a way in another part owns is what follows
@@ -1374,6 +1430,14 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
       else if on.isEmpty && !told.contains q.id then
         questions := questions.push
           (s!"{q.id} shows in no journey and no walkthrough. Is there a case in which it matters?", none)
+  -- one requirement for a situation is enough: a second one that asks nothing more says it twice
+  for b in (f.covered.map (·.1)).eraseDups do
+    let by_ := (f.covered.filter (·.1 == b)).filterMap fun (_, a) => (A.requirements[a]?).map (·.id)
+    if let some q := A.requirements[b]? then
+      questions := questions.push
+        (s!"{q.id} speaks only where {" and ".intercalate by_} {if by_.length == 1 then "speaks" else "speak"} too, and "
+          ++ s!"{if by_.length == 1 then "that one already fixes" else "each of those already fixes"} the whole outcome there (it refuses, or it holds for the state the step leads to and for no other state near it). "
+          ++ "One requirement for a situation is enough. Remove it, or say what it adds.", none)
   -- open questions, one per action name
   let distinct := names.foldl (fun acc n => if acc.contains n then acc else acc.push n) #[]
   for n in distinct do
