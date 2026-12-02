@@ -99,35 +99,22 @@ td.c{white-space:pre-wrap;word-break:break-word}
 .badge.next{color:var(--acc);margin-right:6px;font-weight:700}.jr.hit{box-shadow:0 0 0 2px var(--acc)}
 .leaf.on{border-color:var(--acc);background:var(--accb)}.leaf.on::before{border-top-color:var(--acc)}.leaf.on a{display:block}
 .fam{margin:6px 0 14px;padding:10px 12px 12px;background:var(--surf);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
-.fam>.sub{margin:0 0 10px}.fam .gx{--w:3px;--x:9px;min-width:560px}
-.fam .nd,.fam .cap{position:relative;padding:5px 0 5px 30px}
-.fam .nd::before,.fam .cap::before{content:"";position:absolute;left:var(--x);top:0;bottom:0;width:var(--w);background:var(--acc)}
-.fam .gx>.first::before{top:50%}.fam .gx>.last::before{bottom:50%}
-.fam .nd::after{content:"";position:absolute;left:3px;top:calc(50% - 8px);width:9px;height:9px;border-radius:50%;background:var(--surf);border:3px solid var(--acc)}
-.fam .cap::after{content:"";position:absolute;left:4px;top:calc(50% - 7px);width:13px;height:13px;transform:rotate(45deg);border-radius:2px;background:var(--acc)}
-.fam .bx{display:inline-block;max-width:640px;padding:6px 10px;border:1.5px solid var(--acc);border-radius:8px;background:var(--surf)}
-.fam .tt{margin:0;font-weight:600}.fam .tt+.tt{margin-top:3px}
-.fam .cap .tt{font-weight:400;font-style:italic;color:var(--mut)}.fam .cap .k{font-style:normal;font-weight:700;color:var(--acc);margin-right:6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.fam .tg{display:inline-block;font-size:12px;color:var(--mut);font-weight:400;font-style:normal;margin-right:10px}.fam .tg.td{color:var(--warn)}.fam .tg.nx{color:var(--acc)}
-.fam .lns{position:relative;margin-left:var(--x)}
-.fam .ln{position:relative;padding:5px 0}
-.fam .ln::before,.fam .ln::after{content:"";position:absolute;top:0;bottom:0;width:var(--w);background:var(--acc)}
-.fam .ln::before{left:0}.fam .ln::after{right:0}
-.fam .ln:last-child::before{bottom:50%}.fam .ln:first-child::after{top:50%}
-.fam .lns.open .ln::after{display:none}
-.fam .rw{display:flex;align-items:center}
-.fam .wi{flex:0 0 16px;height:0;border-top:var(--w) solid var(--acc);position:relative}
-.fam .wi.to::after{content:"";position:absolute;right:-1px;top:calc(var(--w) / -2 - 5px);border:5px solid transparent;border-left:7px solid var(--acc);border-right:0}
-.fam .wi.fill{flex:1 1 16px}.fam .lns.open .wi.fill{border-top-style:dotted;flex:0 0 28px}
-.fam .pill{flex:0 0 186px;padding:3px 9px;border-radius:14px;background:var(--acc);color:var(--surf);font-size:12.5px;line-height:1.25}
-.fam .pill a{color:inherit;text-decoration:none;font-weight:600}.fam .pill a:hover{text-decoration:underline}.fam .pill .mono{font-size:11.5px;margin-right:4px;opacity:.9;white-space:nowrap}
-.fam .pill .more{opacity:.85}
-.fam .sb{flex:0 1 auto;min-width:92px;max-width:250px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;line-height:1.3}
-.fam .sb .tg{display:block;margin:2px 0 0}
-.fam .skip{font-size:12.5px;color:var(--mut);font-style:italic;padding:0 8px;white-space:nowrap}
-.fam .ret{height:14px;margin-left:var(--x);border:var(--w) solid var(--acc);border-top:0;border-left:0;border-radius:0 0 12px 0}
-.fam .ret.half{border-bottom:0;border-radius:0;height:0}
-.fam .ln.hi .sb{border-color:var(--acc);background:var(--accb)}.fam .gx.pick .ln:not(.hi){opacity:.3}
+.fam>.sub{margin:0 0 10px}.fam .gx{--w:2px;display:flex;flex-direction:column;align-items:center;min-width:max-content;padding:2px 8px}
+.fam .bx{max-width:460px;padding:6px 12px;border:1.5px solid var(--acc);border-radius:8px;background:var(--surf);text-align:center}
+.fam .tt{margin:0;font-weight:600}
+.fam .tg{display:inline-block;font-size:12px;color:var(--mut);font-weight:400;margin:0 5px}.fam .tg.td{color:var(--warn)}.fam .tg.nx{color:var(--acc)}
+.fam .dc{max-width:460px;padding:8px 34px;background:var(--accb);text-align:center;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%)}
+.fam .dc .sub{margin:2px 0 0;font-size:12px}
+.fam .vl{flex:0 0 14px;width:var(--w);background:var(--acc);position:relative}
+.fam .vl.to::after{content:"";position:absolute;left:calc(var(--w) / 2 - 5px);bottom:-1px;border:5px solid transparent;border-top:7px solid var(--acc);border-bottom:0}
+.fam .brs{display:flex;align-items:stretch}
+.fam .br{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 6px}
+.fam .br::before,.fam .br::after{content:"";position:absolute;left:0;right:0;height:var(--w);background:var(--acc)}
+.fam .br::before{top:0}.fam .br::after{bottom:0}
+.fam .br:first-child::before,.fam .br:first-child::after{left:calc(50% - var(--w) / 2)}
+.fam .br:last-child::before,.fam .br:last-child::after{right:calc(50% - var(--w) / 2)}
+.fam .br .vl.end{flex:1 0 14px}
+.fam .pill{max-width:150px;padding:4px 10px;border-radius:14px;background:var(--acc);color:var(--surf);font-size:12.5px;line-height:1.25;text-align:center;border:0}
 .fam .pill{cursor:pointer}
 .jx{display:grid;grid-template-columns:minmax(210px,290px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
 .jn{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:6px}
@@ -361,28 +348,23 @@ function reqChips(ids, req) {
 // Steps are compared by the actions they take: a run of steps with the same actions stands for one step of the trunk.
 // every step a journey can take, whichever way its choices go
 const plain = j => (j.steps || []).flatMap(st => st.ways ? st.ways.flatMap(w => w.steps || []) : [st]);
-// The whole case as one flow, as it is written: a step every run takes stands on the line; a step
-// that can go several ways splits the line into one lane for each way, and the lanes come together.
+// The whole case as a decision graph: a step every run takes is a box on the line; a step that can go
+// several ways is a decision, with one branch for each way, named and nothing more, and the branches join again.
 function flow(j, open) {
   if (!(j.steps || []).some(st => st.ways)) return null;
-  const partsOf = sts => [...new Set(sts.flatMap(st => (st.continues || []).map(o => o.part)))];
-  const tags = sts => { const td = new Set(sts.flatMap(st => st.turnedDown || [])).size, ps = partsOf(sts);
-    return [sts.some(st => st.repeats) ? h("span", "tg nx", "↻ can repeat") : null, td ? h("span", "tg td", "⊘ " + pl(td, "way") + " turned down") : null,
+  const tags = st => { const td = new Set(st.turnedDown || []).size, ps = [...new Set((st.continues || []).map(o => o.part))];
+    return [st.repeats ? h("span", "tg nx", "↻ can repeat") : null, td ? h("span", "tg td", "⊘ " + pl(td, "way") + " turned down") : null,
       ps.length ? h("span", "tg nx", "→ continues in " + ps.join(", ")) : null]; };
   const gx = h("div", "gx");
   (j.steps || []).forEach((st, i) => {
-    if (!st.ways) { gx.append(h("div", "nd", h("div", "bx", h("p", "tt", st.say), h("div", "", tags([st]))))); return; }
-    const lanes = st.ways.map((w, k) => { const pill = h("span", "pill" + (w.status === "ok" ? "" : " bad"), w.name);
-      pill.title = "show this way below"; pill.onclick = () => open(i, k, true);
-      const row = h("div", "rw", h("span", "wi"), pill);
-      (w.steps || []).forEach(x => row.append(h("span", "wi to"), h("span", "sb", x.say)));
-      if (!(w.steps || []).length) row.append(h("span", "wi"), h("span", "skip", "nothing to do"));
-      row.append(h("span", "wi fill")); return h("div", "ln", row); });
-    gx.append(h("div", "cap", h("div", "", h("p", "tt", st.say), h("p", "sub", st.asChosen ? "goes as chosen above:" : "goes one of " + pl(st.ways.length, "way") + ":"))),
-      h("div", "lns", lanes), h("div", "ret")); });
-  gx.firstChild.classList.add("first");
-  const end = gx.lastChild; if (end.classList.contains("nd")) end.classList.add("last"); else end.classList.add("half");
-  return h("div", "fam", h("p", "sub", "The whole case as one flow. The line runs from the top; where a step can go several ways it splits into one lane for each way and comes together again. A way's name shows its steps in full below."), gx);
+    if (i) gx.append(h("div", "vl to"));
+    if (!st.ways) { gx.append(h("div", "bx", h("p", "tt", st.say), h("div", "", tags(st)))); return; }
+    gx.append(h("div", "dc", h("p", "tt", st.say), h("p", "sub", st.asChosen ? "as chosen above" : "one of " + pl(st.ways.length, "way"))), h("div", "vl"),
+      h("div", "brs", st.ways.map((w, k) => { const pill = h("button", "pill" + (w.status === "ok" ? "" : " bad"), w.name);
+        pill.title = "show this way below"; pill.onclick = () => open(i, k, true);
+        return h("div", "br", h("div", "vl to"), pill, h("div", "vl end")); })));
+    if (i === j.steps.length - 1) gx.append(h("div", "vl")); });
+  return h("div", "fam", h("p", "sub", "The whole case as a decision graph. A box is a step every run takes; a pointed box is a step that can go several ways, with one branch for each way. A way's name shows its steps in full below."), gx);
 }
 function journey(j, req, ms, walks, wmark, shown) {
   const bad = j.status !== "ok" || walks.some(w => w.status !== "ok"), cls = bad ? "failed" : "ok";
