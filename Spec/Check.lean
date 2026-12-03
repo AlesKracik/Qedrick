@@ -1432,6 +1432,18 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
       (s!"{unnamed.length} sentence(s) of the assumptions leave things out without naming them: "
         ++ "; ".intercalate ((unnamed.take 3).map fun t => s!"\"{t.trim}\"") ++ (if unnamed.length > 3 then "; and more" else "")
         ++ " Which ones exactly? Name each check, field or case that is left out, one by one, so that a person can see what the model does not speak about.", none)
+  -- a requirement is one sentence: a text of several says several things, and only one `when` and one
+  -- `shall` stand behind them all. A row of a decision table is exempt: its sentence is made from the table.
+  let rowIds := A.tables.flatMap fun B => B.table.rows.map (·.id)
+  let sentences (t : String) : Nat :=
+    1 + (((t.splitOn ". ").drop 1).filter fun p => (p.get 0).isUpper).length
+  let several := A.requirements.filter fun q => !rowIds.contains q.id && sentences q.text > 1
+  if !several.isEmpty then
+    questions := questions.push
+      (s!"{several.length} requirement(s) say more than one sentence: "
+        ++ ", ".intercalate ((several.take 12).map (·.id)) ++ (if several.length > 12 then ", and more" else "")
+        ++ ". A requirement is one plain sentence with its own `when` and `shall`, so that each thing it says is checked. "
+        ++ "Split each into requirements of one sentence, or say it shorter; what the sentence says and the model does not hold belongs in the model or in an assumption.", none)
   if A.journeys.isEmpty && A.named.isEmpty then
     questions := questions.push
       ("The area has no journey. Which business cases should a person recognise it by?", none)
