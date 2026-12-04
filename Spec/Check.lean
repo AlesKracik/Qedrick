@@ -1248,7 +1248,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
   let moved (before after : σ) : List String :=
     ((A.lifecycles.flatMap fun (kind, l) => ((l before).zip (l after)).filterMap fun (x, y) =>
       if x != y then some s!"{kind}: {x} → {y}" else none).eraseDups.toArray.qsort (· < ·)).toList
-  let walk (j : Journey α) (pick : List Nat) : Bool × List (List (Step α × Bool × List String × List String)) := Id.run do
+  let walk (j : Journey α) (pick : List Nat) : Bool × List (List (Step α × Bool × List String × List String × List String)) := Id.run do
     let sts := j.steps.zip (j.ways pick)
     let mut s := A.init
     let mut ok := !j.steps.isEmpty
@@ -1256,9 +1256,9 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
       match A.step a s with
       | some t => s := t
       | none => ok := false
-    let mut out : List (List (Step α × Bool × List String × List String)) := []
+    let mut out : List (List (Step α × Bool × List String × List String × List String)) := []
     for (stage, w) in sts do
-      let mut row : List (Step α × Bool × List String × List String) := []
+      let mut row : List (Step α × Bool × List String × List String × List String) := []
       let steps := stage.taken A.step s w
       for st in steps do
         let from_ := s
@@ -1273,7 +1273,14 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
             s := t
           | none => went := false
         if !went then ok := false
-        row := row ++ [(st, went, reqs, moved from_ s)]
+        -- the ways this step is turned down where it stands: every requirement that speaks, in the
+        -- state the step starts from, about an action of the step's kind with other values
+        let kinds := st.actions.map (actionName ∘ label)
+        let here := ((List.range acts.size).filter fun i => kinds.contains names[i]!).flatMap fun i =>
+          match acts[i]? with
+          | some a => speaking from_ a
+          | none => []
+        row := row ++ [(st, went, reqs, moved from_ s, here.eraseDups)]
       out := out ++ [row]
     return (ok, out)
   for j in listed do
@@ -1290,12 +1297,16 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     let mut said : List (String × List String × List String × List String × Nat × String) := []
     for (stage, i) in j.steps.zipIdx do
       -- one step as it went in the run that shows it
-      let stepJson (st : Step α) (went : Bool) (reqs : List String) : Json × List String :=
+      let stepJson (st : Step α) (went : Bool) (reqs : List String) (here : List String) : Json × List String :=
         let stepNames := st.actions.map (actionName ∘ label)
-        -- every way the system turns this step down: the refusal requirements that speak about its action
+        let stepLabels := st.actions.map label
+        -- every way the system turns this step down: the refusal requirements that speak about this
+        -- very action in some other situation, or about an action of its kind with other values in
+        -- the situation the step starts from. A refusal that only ever meets another variant of the
+        -- action (the same kind of step for another way of copying) is not this step's.
         let turnedDown := (A.requirements.zipIdx.filter fun (q, k) =>
-          q.refused && (List.range acts.size).any fun i =>
-            stepNames.contains names[i]! && f.reqAct[k * acts.size + i]!).map (·.1.id)
+          q.refused && (here.contains q.id || (List.range acts.size).any fun i =>
+            stepLabels.contains labels[i]! && f.reqAct[k * acts.size + i]!)).map (·.1.id)
         (Json.mkObj [
           ("say", .str st.say), ("actions", .arr (st.actions.map (.str ∘ label)).toArray),
           ("names", .arr (stepNames.eraseDups.map .str).toArray),
@@ -1307,9 +1318,9 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
           ("repeats", .bool (st.actions.length > 1)),
           ("asTold", .bool went), ("requirements", .arr (reqs.map .str).toArray),
           ("turnedDown", .arr (turnedDown.map .str).toArray)], turnedDown)
-      let shown (run : List Nat × Bool × List (List (Step α × Bool × List String × List String))) : List (Json × List String × List String × Step α × List String) :=
-        (run.2.2[i]?.getD []).map fun (st, went, reqs, mv) =>
-          let (js, td) := stepJson st went reqs
+      let shown (run : List Nat × Bool × List (List (Step α × Bool × List String × List String × List String))) : List (Json × List String × List String × Step α × List String) :=
+        (run.2.2[i]?.getD []).map fun (st, went, reqs, mv, here) =>
+          let (js, td) := stepJson st went reqs here
           (js, reqs, td, st, mv)
       if stage.ways.isEmpty then
         for (js, reqs, td, st, mv) in shown main do
