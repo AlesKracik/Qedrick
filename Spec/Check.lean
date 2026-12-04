@@ -1444,6 +1444,15 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
         ++ ", ".intercalate ((several.take 12).map (·.id)) ++ (if several.length > 12 then ", and more" else "")
         ++ ". A requirement is one plain sentence with its own `when` and `shall`, so that each thing it says is checked. "
         ++ "Split each into requirements of one sentence, or say it shorter; what the sentence says and the model does not hold belongs in the model or in an assumption.", none)
+  -- a requirement written from the model holds by construction; what can show the model doing what
+  -- nobody wants is an invariant. A part that tells more kinds of thing than it states invariants
+  -- has not asked what must never be true of each.
+  if A.invariants.length < A.lifecycles.length then
+    questions := questions.push
+      (s!"The part tells {A.lifecycles.length} kind(s) of thing with a life of their own ("
+        ++ ", ".intercalate (A.lifecycles.map (·.1)) ++ s!") and states {A.invariants.length} invariant(s). "
+        ++ "A requirement written from the model holds by construction; only an invariant can show the model doing what nobody wants. "
+        ++ "For each kind: what must never be true of it, what must be gone once it is deleted or cleaned up, and which two things must never be true together?", none)
   if A.journeys.isEmpty && A.named.isEmpty then
     questions := questions.push
       ("The area has no journey. Which business cases should a person recognise it by?", none)
