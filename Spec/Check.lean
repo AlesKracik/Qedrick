@@ -49,6 +49,21 @@ structure Invariant {σ α : Type} (init : σ) (step : α → σ → Option σ) 
   /-- Where the claim comes from, as a history (see `Requirement.sources`). -/
   sources : List String := []
 
+/-- Something the code keeps or makes: a record it stores (a plan, a recovery point, a node with
+its keys), or a thing it makes or removes outside itself (a VM at the target site, a snapshot on an
+array, an instance and an image in AWS, a tag in vCenter). `code` says where, as a surface entry
+does: "repository/model/MovingPlan.kt:20-64". It is either in the model's state (`held`: which
+field, in a few words) or left out (`leftOut`: what can then not be said: "what a failed recover
+leaves at the site"). About what is left out no invariant can speak, and code written from the
+model would not keep it; so it is the person's decision, recorded in `ruled` (who, when, their
+words), and asked about until it is there. -/
+structure Kept where
+  what : String
+  code : String
+  held : String := ""
+  leftOut : String := ""
+  ruled : String := ""
+
 /-- "When `when` holds, the system shall `shall`", or with `refused := true`,
 "shall refuse". Checked on every explored state and action: where `when`
 holds, the step must succeed and satisfy `shall` (or must be refused). -/
@@ -593,6 +608,9 @@ structure Area (σ α : Type) where
   /-- Per action name: the decision on whether it can interleave with other
   events inside the implementation. A missing entry is an open question. -/
   atomic : List (String × String) := []
+  /-- What the code behind this part keeps or makes, each in the model's state or left out
+  (see `Kept`). The ways in say how wide the model is; this says how deep. -/
+  kept : List Kept := []
   /-- Per requirement that fixes the whole outcome where other requirements speak too: the
   person's decision that both sides stay, with who decided, when, and what each side says that
   the other does not. The checker cannot tell said twice from said beside each other, so it
@@ -650,6 +668,8 @@ def leavesOutUnnamed (sentence : String) : Bool :=
 /-- What an area or part shows of itself to the others, for comparing them. -/
 structure Peer where
   name : String
+  /-- What the code keeps or makes, as the part lists it. -/
+  kept : List Kept := []
   /-- The ways into the code that it lists. -/
   surface : List Surface := []
   /-- Its journeys: id, title, the actions it can begin with, the actions the steps take,
@@ -1134,7 +1154,7 @@ private def checkCode [Hashable σ] [Repr α] (A : Area σ α) (c : Code σ)
 
 /-- What an area or part shows of itself to the others. -/
 def Area.peer [Repr α] (A : Area σ α) : Peer :=
-  { name := A.name, surface := A.surface,
+  { name := A.name, surface := A.surface, kept := A.kept,
     journeys := A.journeys.map fun j =>
       (j.id, j.title, (j.heads.map (actionName ∘ label)).eraseDups, ((j.steps.flatMap (·.all)).map (actionName ∘ label)).eraseDups,
        j.steps.map (·.say)) }
@@ -1444,6 +1464,24 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
         ++ ", ".intercalate ((several.take 12).map (·.id)) ++ (if several.length > 12 then ", and more" else "")
         ++ ". A requirement is one plain sentence with its own `when` and `shall`, so that each thing it says is checked. "
         ++ "Split each into requirements of one sentence, or say it shorter; what the sentence says and the model does not hold belongs in the model or in an assumption.", none)
+  -- how deep the model is: what the code keeps or makes, against what the state holds. What is
+  -- left out is where leaks and orphans live, and nothing can be claimed about it.
+  let neither := A.kept.filter fun k => k.held.trim == "" && k.leftOut.trim == ""
+  if !neither.isEmpty then
+    questions := questions.push
+      (s!"{neither.length} thing(s) the code keeps or makes say neither where the state holds them nor that they are left out: "
+        ++ "; ".intercalate (neither.map (·.what)) ++ ".", none)
+  let undecided := A.kept.filter fun k => k.held.trim == "" && k.leftOut.trim != "" && k.ruled.trim == ""
+  if !undecided.isEmpty then
+    questions := questions.push
+      (s!"{undecided.length} of {A.kept.length} thing(s) the code keeps or makes are not in the model's state: "
+        ++ "; ".intercalate ((undecided.take 8).map fun k => s!"{k.what} ({k.leftOut})") ++ (if undecided.length > 8 then "; and more" else "")
+        ++ ". No invariant can speak about them, and code written from the model would not keep them. "
+        ++ "For each: should the model keep it, or is it left out on purpose?", none)
+  if A.kept.isEmpty && !A.actions.isEmpty && !A.surface.isEmpty then
+    questions := questions.push
+      ("The part does not say what the code behind it keeps or makes (`kept`): the records it stores, and the things it makes or removes outside itself. "
+        ++ "Without that list nobody can see how much of them the model's state holds.", none)
   -- a requirement written from the model holds by construction; what can show the model doing what
   -- nobody wants is an invariant. A part that tells more kinds of thing than it states invariants
   -- has not asked what must never be true of each.
@@ -1727,6 +1765,8 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     ("beside", Json.mkObj (A.beside.map fun (n, d) => (n, .str d))),
     ("apart", Json.mkObj (A.apart.map fun (n, d) => (n, .str d))),
     ("assumptions", .arr (A.assumptions.map .str).toArray),
+    ("kept", .arr (A.kept.map fun k => Json.mkObj [("what", .str k.what), ("code", .str k.code),
+      ("held", .str k.held), ("leftOut", .str k.leftOut), ("ruled", .str k.ruled)]).toArray),
     ("named", .arr (A.named.map fun (t, by_) => Json.mkObj [("title", .str t), ("by", .str by_)]).toArray),
     ("readAt", if full then .arr readAt else .arr (A.readAt.map fun (r, c) => Json.mkObj [("repo", .str r), ("commit", .str c)]).toArray),
     ("surface", .arr (A.surface.map fun e => Json.mkObj [
@@ -1761,7 +1801,8 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
     ++ (if f.exhaustive then "scope exhausted" else s!"stopped at budget, depth {f.depth}")
     ++ s!"; {claims.size} claims, {below} below target, {failed.length} failed; "
     ++ (if A.requirements.isEmpty then "" else s!"{proven.length} of {A.requirements.length} requirements proven; ")
-    ++ s!"{questions.size} open questions; code {code.status}")
+    ++ s!"{questions.size} open questions; code {code.status}"
+    ++ (if A.kept.isEmpty then "" else s!"; state holds {(A.kept.filter (·.held.trim != "")).length} of {A.kept.length} things the code keeps or makes"))
     ++ (if A.tables.isEmpty then "" else s!"; {A.tables.length} decision table(s), {tableOpen} of {tableItems} checklist items open")
     ++ (if unreadWays.isEmpty then "" else s!"; {unreadWays.length} of {own} ways in not read")
     ++ (if readWays.isEmpty then "" else s!"; {readWays.length} read and not modelled yet")

@@ -89,6 +89,13 @@ part names its file with lines that reach it (a mark stands a few lines above
 what it marks), or names the file with no lines. The rest are in no part:
 nobody has said whose they are.
 
+What the code keeps or makes is counted the same way, from `"kept"`: the marks
+say what a stored record looks like (`@Document(`, `@Table(`) and what a call
+looks like that makes or removes something outside (`createSnapshot(`,
+`runInstances(`). Such a line is listed when some part names it in `kept`,
+in its state or left out. The rest are listed by no part: nobody has said
+whether the model holds them.
+
 The variants behind the ways in are counted the same way, from `"variants"`
 with the same fields: the marks say what a place looks like where the code
 has one course per kind (a class per kind: `: ProtectionJob(`; the entries of
@@ -213,6 +220,11 @@ def run (areas : List Entry) (args : List String) : IO UInt32 := do
       (surface.filter (!·.variants.isEmpty) |>.flatMap (places ·.branchesAt))
     for l in said do IO.println l
     if !said.isEmpty then IO.FS.writeFile "ledger/variants.json" (variants.pretty ++ "\n")
+    -- and what the code keeps or makes, against what the parts list as kept (in the state or left out)
+    let (said, kept) ← counted "kept" "kept or made" "listed by no part"
+      (areas.flatMap (·.peer.kept) |>.flatMap (places ·.code))
+    for l in said do IO.println l
+    if !said.isEmpty then IO.FS.writeFile "ledger/kept.json" (kept.pretty ++ "\n")
     page "index" "index" ledgers [("waysIn", ways), ("variants", variants)]  -- the list of areas
     -- the change, across every area it touches
     if since.isSome then page "change" "change" pages

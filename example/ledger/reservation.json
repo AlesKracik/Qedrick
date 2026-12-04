@@ -190,6 +190,13 @@
     ["on hold", "confirm", "sold"],
     ["on hold", "tick", "free"],
     ["sold", "cancel", "free"]]}],
+ "kept":
+ [{"what":
+   "each seat: free, held by a customer until a time, or sold to a customer",
+   "ruled": "",
+   "leftOut": "",
+   "held": "`seats`: one slot per seat",
+   "code": "app/reservation.py:14-15"}],
  "journeys":
  [{"title": "Buying a seat",
    "steps":
@@ -271,7 +278,7 @@
    ["status s3", "system.status('s3')"],
    ["owner s3", "system.owner('s3')"]],
   "level": 4,
-  "inputs": "16091613477354266007",
+  "inputs": "5220449684059906610",
   "actions":
   {"tick": "clock.tick()",
    "hold": "system.hold({0}, {1})",

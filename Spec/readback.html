@@ -654,6 +654,16 @@ function render(a, only) {
     shown.forEach(x => ul.append(h("li", "", D && D.as.has(x) ? h("span", "badge new", "new") : null, D && D.as.has(x) ? " " : "", x)));
     gas.forEach(x => ul.append(h("li", "gone", h("span", "badge below", "dropped"), " ", x)));
     S.append(ul); hid(S, asm.length - shown.length); }
+  // How deep the model is: what the code keeps or makes, in the state or left out.
+  const kp = a.kept || [];
+  if (kp.length) {
+    const out = kp.filter(k => !k.held), open = out.filter(k => !k.ruled);
+    const S = sec("What the code keeps or makes", kp.length, open.length ? open.length + " not in the model" : "", 0,
+      "The records the code stores and the things it makes or removes outside itself. The model's state holds " + (kp.length - out.length) + " of " + kp.length + ". About what is left out no claim on this page speaks, and code written from the model would not keep it.");
+    const ul = h("ul", "asm");
+    out.forEach(k => ul.append(h("li", "", h("span", "badge " + (k.ruled ? "below" : "failed"), k.ruled ? "left out on purpose" : "not in the model"), " ", h("b", "", k.what), ": " + k.leftOut + (k.ruled ? " (" + k.ruled + ")" : ""), h("span", "sub", "  " + k.code))));
+    kp.filter(k => k.held).forEach(k => ul.append(h("li", "", h("span", "badge ok", "in the model"), " ", h("b", "", k.what), ": " + k.held, h("span", "sub", "  " + k.code))));
+    S.append(ul); }
   // The decision tables: every state against every action, each answer with where it comes from.
   // A cell no row fills is open: nothing is assumed, not even that nothing changes.
   const tbs = a.tables || [];

@@ -143,6 +143,7 @@
    "edges":
    [["active", "cancel_subscription", "cancelled, access until period end"],
     ["cancelled, access until period end", "expire_period", "expired"]]}],
+ "kept": [],
  "journeys":
  [{"title": "Cancelling a subscription",
    "steps":
@@ -264,7 +265,7 @@
    ["notice bob", "system.noticeSentTo(\"bob\")"],
    ["unanswered tries bob", "system.unansweredTries(\"bob\")"]],
   "level": 4,
-  "inputs": "8416933801111104938",
+  "inputs": "6598983216706651879",
   "actions":
   {"request_refund": "system.requestRefund({0})",
    "expire_period": "system.expirePeriod({0})",
