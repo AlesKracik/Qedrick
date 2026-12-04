@@ -1743,8 +1743,11 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
       ("name", .str name), ("initial", .arr ((l A.init).eraseDups.map .str).toArray),
       ("edges", .arr <| (sortedEdges.filter (·.1 == k)).map fun (_, a, n, b) =>
         .arr #[.str a, .str n, .str b])]).toArray)]
-  let failed := (claims.toList.filterMap fun (id, _, _, _, _, verdict, _) =>
-      if verdict == "violated" then some s!"{id} violated" else none)
+  -- a broken claim is told with the run that breaks it, so that it can be read where the check ran
+  let failed := (claims.toList.filterMap fun (id, _, text, _, _, verdict, run) =>
+      if verdict == "violated" then some (s!"{id} violated: \"{text}\"" ++ match run with
+        | some r => "\n    the run that breaks it: " ++ (if r.isEmpty then "the start" else "; ".intercalate (r.map oneLine))
+        | none => "") else none)
     ++ ((journeys ++ walkthroughs).toList.filterMap fun (id, ok, _) =>
       if ok then none else some s!"{id} does not go as told")
   let codeFailed := (if code.status == "drift" || code.status == "error" then [s!"code: {code.verdict}"] else [])
