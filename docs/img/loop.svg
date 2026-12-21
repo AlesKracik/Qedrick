@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 452" width="1060" height="452" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title id="t">How Qedrick works</title><desc id="d">Three lanes: the person, the agent and the checker, across four stages. In Spec the person says what the system must do, the agent writes the model, requirements and proofs, the checker checks them and its findings come back to the person as questions, in a loop. In Readback the checker generates the readback and the person corrects or approves it. In Code generation the agent writes the code and its binding. In Code check the checker drives the code through the model and the person decides on any difference. A dashed box under Code generation marks a possible extension that is not built: proving new code against the model with Rattle.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 468" width="1060" height="468" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">How Qedrick works</title><desc id="d">Three lanes: the person, the agent and the checker, across four stages. In Spec the person says what the system must do, the agent writes the model, requirements and proofs, the checker checks them and its findings come back to the person as questions, in a loop. In Readback the checker generates the readback and the person approves it, or corrects it, which goes back to saying what the system must do. In Code generation the agent writes the code and its binding. In Code check the checker drives the code through the model and the person decides on any difference. A dashed box under Code generation marks a possible extension that is not built: proving new code against the model with Rattle.</desc>
 <style>
  .tx{fill:#1f2328} .mu{fill:#59636e} .band{fill:#818b98;fill-opacity:.09} .hd{fill:#818b98;fill-opacity:.16}
  .ln{stroke:#59636e;stroke-width:1.6;fill:none} .ah{fill:#59636e} .dash{stroke-dasharray:5 4}
@@ -20,16 +20,17 @@
 <rect class="hd" x="381" y="8" width="217" height="50" rx="8"/>
 <text class="tx" x="489" y="29" text-anchor="middle" font-size="14" font-weight="600">2. Readback</text>
 <text class="mu" x="489" y="47" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-readback</text>
-<line class="sep" x1="377" y1="70" x2="377" y2="418"/>
+<line class="sep" x1="377" y1="70" x2="377" y2="434"/>
 <rect class="hd" x="606" y="8" width="217" height="50" rx="8"/>
 <text class="tx" x="714" y="29" text-anchor="middle" font-size="14" font-weight="600">3. Code generation</text>
 <text class="mu" x="714" y="47" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-code-generate</text>
-<line class="sep" x1="602" y1="70" x2="602" y2="418"/>
+<line class="sep" x1="602" y1="70" x2="602" y2="434"/>
 <rect class="hd" x="831" y="8" width="217" height="50" rx="8"/>
 <text class="tx" x="939" y="29" text-anchor="middle" font-size="14" font-weight="600">4. Code check</text>
 <text class="mu" x="939" y="47" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-code-verify</text>
-<line class="sep" x1="827" y1="70" x2="827" y2="418"/>
-<rect class="band" x="4" y="72" width="1052" height="104" rx="10"/>
+<line class="sep" x1="827" y1="70" x2="827" y2="434"/>
+<g transform="translate(0,16)">
+<rect class="band" x="4" y="56" width="1052" height="120" rx="10"/>
 <circle class="dp" cx="22" cy="111" r="5"/>
 <text class="tx" x="34" y="116" font-size="15" font-weight="600">Person</text>
 <text class="mu" x="22" y="135" font-size="11.5">decides, in plain words</text>
@@ -78,10 +79,13 @@
 <rect class="n np" x="836" y="93" width="206" height="62" rx="9"/>
 <text class="tx" x="939" y="120" text-anchor="middle" font-size="13">Decides on a difference:</text>
 <text class="tx" x="939" y="138" text-anchor="middle" font-size="13">code, requirement, or intended</text>
+<path class="ln dash" d="M440 93V73Q440 66 433 66H317Q310 66 310 73V90" marker-end="url(#a)"/>
+<text class="mu" x="375" y="84" text-anchor="middle" font-size="11.5" font-style="italic">corrections</text>
 <path class="ln dash" d="M714 275V330" marker-end="url(#a)"/>
 <rect class="nx" x="611" y="333" width="206" height="62" rx="9"/>
 <text class="mu" x="714" y="353" text-anchor="middle" font-size="11" font-style="italic">possible, with Rattle</text>
 <text class="tx" x="714" y="370" text-anchor="middle" font-size="13">Proves that new code</text>
 <text class="tx" x="714" y="387" text-anchor="middle" font-size="13">keeps the model</text>
 <text class="mu" x="530" y="442" text-anchor="middle" font-size="12">Solid: what is handed on.  Dashed: what comes back to be decided.  Dashed box: a possible extension, not built.  Any stage can be entered again.</text>
+</g>
 </svg>
