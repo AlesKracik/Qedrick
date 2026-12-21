@@ -161,6 +161,9 @@ td.c{white-space:pre-wrap;word-break:break-word}
 .stn.td{box-shadow:0 0 0 3px var(--warnb),0 0 0 4.5px var(--warn)}.stn.bad{background:var(--bad)}.stn.on{outline:3px solid var(--ink);outline-offset:2px}
 .skp{position:relative;z-index:1;width:7px;height:7px;border-radius:50%;background:var(--surf);border:1.5px solid var(--c);opacity:.5}
 .drl{border-left:4px solid var(--acc);background:var(--surf);border-radius:0 8px 8px 0;padding:8px 12px;margin:0 0 12px}
+.blk+.blk{margin-top:14px}.bh{margin:0 0 2px;font-size:13.5px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bn{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:11.5px;font-weight:700;text-align:center}
+.lg .dim{opacity:.22}.bsep{color:var(--mut);margin:0 10px 0 -4px;font-weight:700}
 .drl>.own{margin-bottom:6px}.drl.none{border-left-color:var(--line);color:var(--mut);font-size:13px}
 .more{margin:4px 0 10px}.more>summary{cursor:pointer;color:var(--mut);font-size:13px}
 .dg .nd.pk{cursor:pointer}.dg .nd.grp{stroke-dasharray:5 3}.dg .nd.on{fill:var(--accb);stroke:var(--acc);stroke-width:3}.dg text.pk{cursor:pointer}
@@ -447,23 +450,32 @@ const plain = j => (j.steps || []).flatMap(st => st.ways ? st.ways.flatMap(w => 
 // A case as its phases. Each way the case can go is a row; a phase is a run of steps told under one name:
 // the phase the model gives the step, or else the action it takes. The columns are the phases of all the
 // ways in the order the ways go through them, so that a column shows what the ways share and where they part.
+// A case with one choice is one block of lines, and the steps every run takes are in every line. A case
+// with several choices of its own is a block for each choice, in the order the case comes to them, with
+// the steps every run takes between them as a block of one line: the ways of two choices are not rows of
+// one picture, since any of the one can go with any of the other unless the model says otherwise.
 const phaseOf = st => st.phase || (st.names || []).join(", ") || (st.looks ? "looks" : "step");
 function lanes(j) {
-  const stages = j.steps || [], lead = stages.find(st => st.ways && !st.asChosen);
-  const rows = (lead ? lead.ways : [null]).map(w0 => { const steps = [];
-    stages.forEach(st => { if (!st.ways) steps.push(st);
-      else if (st === lead || st.asChosen) { const w = st.ways.find(w => w.name === w0.name); if (w) steps.push(...(w.steps || [])); }
-      // a further choice of its own is one station that opens into its ways
-      else steps.push({ say: st.say, choice: st, phase: "one of " + pl(st.ways.length, "way"),
-        turnedDown: st.ways.flatMap(w => (w.steps || []).flatMap(x => x.turnedDown || [])), asTold: st.ways.every(w => w.status === "ok") }); });
-    const ph = [], seen = new Map();
-    steps.forEach(st => { const l = phaseOf(st); if (ph.length && ph[ph.length - 1].base === l) ph[ph.length - 1].s.push(st); else ph.push({ base: l, s: [st] }); });
-    ph.forEach(p => { const k = (seen.get(p.base) || 0) + 1; seen.set(p.base, k); p.l = k > 1 ? p.base + " " + k : p.base;
-      p.td = new Set(p.s.flatMap(x => x.turnedDown || [])).size; p.bad = p.s.some(x => x.asTold === false); });
-    return { way: w0, ph }; });
-  const cols = [];
-  rows.forEach(r => { let at = -1; r.ph.forEach(p => { const k = cols.indexOf(p.l); if (k >= 0) at = k; else cols.splice(++at, 0, p.l); }); });
-  return { rows, cols, every: c => rows.every(r => r.ph.some(p => p.l === c)) };
+  const stages = j.steps || [], own = stages.filter(st => st.ways && !st.asChosen);
+  const block = (stage, rows) => {
+    // a step that goes as an earlier choice went keeps the colours of that choice's ways
+    const from = stage && stage.asChosen ? own.find(o => stage.ways.every(w => o.ways.some(x => x.name === w.name))) || null : null;
+    rows.forEach((r, i) => { const ph = [], seen = new Map();
+      r.k = from ? from.ways.findIndex(x => x.name === r.way.name) : i;
+      r.steps.forEach(st => { const l = phaseOf(st); if (ph.length && ph[ph.length - 1].base === l) ph[ph.length - 1].s.push(st); else ph.push({ base: l, s: [st] }); });
+      ph.forEach(p => { const k = (seen.get(p.base) || 0) + 1; seen.set(p.base, k); p.l = k > 1 ? p.base + " " + k : p.base;
+        p.td = new Set(p.s.flatMap(x => x.turnedDown || [])).size; p.bad = p.s.some(x => x.asTold === false); });
+      r.ph = ph; });
+    const cols = [];
+    rows.forEach(r => { let at = -1; r.ph.forEach(p => { const k = cols.indexOf(p.l); if (k >= 0) at = k; else cols.splice(++at, 0, p.l); }); });
+    return { stage, from, rows, cols, every: c => rows.every(r => r.ph.some(p => p.l === c)) }; };
+  const of = (st, w0) => (st.ways.find(w => w.name === w0.name) || {}).steps || [];
+  if (own.length < 2) return [block(null, (own[0] ? own[0].ways : [null]).map(w0 =>
+    ({ way: w0, steps: stages.flatMap(st => !st.ways ? [st] : w0 ? of(st, w0) : []) })))];
+  const out = []; let run = null;
+  stages.forEach(st => { if (st.ways) { run = null; out.push([st, st.ways.map(w => ({ way: w, steps: w.steps || [] }))]); }
+    else { if (!run) out.push([null, run = [{ way: null, steps: [] }]]); run[0].steps.push(st); } });
+  return out.map(([st, rows]) => block(st, rows));
 }
 function journey(j, req, ms, walks, wmark, shown) {
   const bad = j.status !== "ok" || walks.some(w => w.status !== "ok"), cls = bad ? "failed" : "ok";
@@ -500,43 +512,53 @@ function journey(j, req, ms, walks, wmark, shown) {
     return h("div", "fs" + (st.repeats ? " loop" : ""), c, leaves); };
   // The case as lines: a row for each way it can go, a station where the way goes through a phase.
   // Nothing is told in words until a station or a way is chosen.
-  const L = lanes(j), g = h("div", "lg"), dr = h("div", "drl none"), marks = [];
-  g.style.gridTemplateColumns = "minmax(0,auto) repeat(" + L.cols.length + ",minmax(58px,auto))";
-  const choose = (el, ...told) => { marks.forEach(x => x.classList.remove("on", "col")); el.forEach(x => x.classList.add(x.classList.contains("c") ? "col" : "on"));
-    dr.className = "drl"; dr.replaceChildren(...told.flat(Infinity).filter(Boolean)); };
+  const B = lanes(j), many = B.length > 1, marks = [], drs = [], lines = h("div", "");
+  const choose = (dr, el, ...told) => { marks.forEach(x => x.classList.remove("on", "col", "dim")); el.forEach(x => x.classList.add(x.classList.contains("c") ? "col" : "on"));
+    drs.forEach(x => { if (many) x.hidden = x !== dr; }); dr.className = "drl"; dr.replaceChildren(...told.flat(Infinity).filter(Boolean)); };
   const cards = (steps, pre) => h("div", "tl flow", steps.map((x, q) => card(x, pre + (q + 1))));
-  const station = (r, p) => choose([p.btn, ...p.col], h("p", "own me", (r.way ? r.way.name + " › " : "") + p.l + " · " + pl(p.s.length, "step")),
-    p.s.map(x => x.choice ? [h("p", "say", x.say), x.choice.ways.map(w => [h("p", "given", h("b", "", w.name), w.given ? ": " + w.given : null),
-      (w.steps || []).length ? cards(w.steps, "") : h("p", "sub", "This way has nothing to do here.")])] : null),
-    cards(p.s.filter(x => !x.choice), ""));
-  const way = (r, nm) => { const w = r.way; choose([nm], h("p", "own me", "way"), h("p", "say", w.name),
-    w.given ? h("p", "given", h("b", "", "When: "), w.given) : null,
-    (w.only || []).map(o => h("p", "given", h("b", "", "Only where "), "“" + o.step + "” goes: ", o.ways.join(", ") || "no way", ".")),
-    w.status === "ok" ? null : h("p", "note", "the model does not take this way as told"),
-    h("p", "sub", r.ph.map(p => p.l).join(" → ")), (w.sources || []).length ? h("p", "verd", origin(w)) : null); };
-  g.append(h("div", ""), ...L.cols.map(c => h("div", "hd" + (L.every(c) ? " all" : ""), c)));
+  const COL = ["var(--acc)", "#1a7f4b", "#b46a00", "#8a3ffc", "#0e7c86", "#a2378f", "#5d667a", "#c2571a"];
   let first = null;
-  L.rows.forEach((r, k) => { const idx = r.ph.map(p => L.cols.indexOf(p.l)), lo = Math.min(...idx), hi = Math.max(...idx), tint = "var(--acc)";
-    const COL = ["var(--acc)", "#1a7f4b", "#b46a00", "#8a3ffc", "#0e7c86", "#a2378f", "#5d667a", "#c2571a"], c = L.rows.length > 1 ? COL[k % COL.length] : tint;
-    const nm = r.way ? h("button", "nm" + (r.way.status === "ok" ? "" : " bad"), r.way.name) : h("div", "");
-    if (r.way) { nm.type = "button"; nm.style.setProperty("--c", c); nm.title = "when this way applies"; nm.onclick = () => way(r, nm); marks.push(nm); if (r.way.status !== "ok" && !first) first = () => way(r, nm); }
-    g.append(nm);
-    L.cols.forEach((col, x) => { const p = r.ph.find(p => p.l === col), cell = h("div", "c" + (x === lo ? " first" : "") + (x === hi ? " last" : "") + (x < lo || x > hi ? " out" : ""));
-      cell.style.setProperty("--c", c); cell.dataset.col = x; marks.push(cell);
-      if (p) { p.btn = h("button", "stn" + (p.td ? " td" : "") + (p.bad ? " bad" : ""), p.s.length > 1 ? String(p.s.length) : ""); p.btn.type = "button";
-        p.btn.title = p.l + ": " + pl(p.s.length, "step") + (p.td ? ", " + pl(p.td, "way") + " of being turned down" : "") + (p.bad ? "; the model does not take this as told" : "");
-        p.btn.setAttribute("aria-label", p.btn.title); p.btn.onclick = () => station(r, p); marks.push(p.btn); cell.append(p.btn);
-        if (p.bad && !first) first = () => station(r, p); }
-      else if (x > lo && x < hi) cell.append(h("span", "skp"));
-      g.append(cell); }); });
-  // a station lights its whole column, so that the same phase of the other ways is seen beside it
-  L.rows.forEach(r => r.ph.forEach(p => p.col = marks.filter(m => m.dataset && m.dataset.col === String(L.cols.indexOf(p.l)))));
-  dr.append("Choose a station to read its steps" + (L.rows.length > 1 ? ", or the name of a way to see when it applies." : "."));
-  const multi = L.rows.length > 1, anyTd = L.rows.some(r => r.ph.some(p => p.td));
-  const key = h("p", "key", multi ? h("span", "", "bold column: every way goes through it") : null, h("span", "", "number: steps inside"),
+  B.forEach((L, bi) => { const g = h("div", "lg"), dr = h("div", "drl none"); drs.push(dr);
+    g.style.gridTemplateColumns = "minmax(0,auto) repeat(" + L.cols.length + ",minmax(58px,auto))";
+    const station = (r, p) => choose(dr, [p.btn, ...p.col], h("p", "own me", (r.way ? r.way.name + " › " : "") + p.l + " · " + pl(p.s.length, "step")), cards(p.s, ""));
+    const way = (r, nm) => { const w = r.way; choose(dr, [nm], h("p", "own me", "way"), h("p", "say", w.name),
+      w.given ? h("p", "given", h("b", "", "When: "), w.given) : null,
+      (w.only || []).map(o => h("p", "given", h("b", "", "Only where "), "“" + o.step + "” goes: ", o.ways.join(", ") || "no way", ".")),
+      w.status === "ok" ? null : h("p", "note", "the model does not take this way as told"),
+      h("p", "sub", r.ph.map(p => p.l).join(" → ") || "This way has nothing to do here."), (w.sources || []).length ? h("p", "verd", origin(w)) : null);
+      // the ways of the other choices it does not go with fade, and so do the other ways where the case goes as this choice went
+      const fade = (b, keep) => b.rows.forEach(x => { if (!keep.includes(x.way.name)) x.els.forEach(e => e.classList.add("dim")); });
+      const st = L.from || L.stage;
+      if (st) B.forEach(b => { if (b !== L && (b.stage === st || b.from === st)) fade(b, [w.name]); });
+      (w.only || []).forEach(o => B.forEach(b => { if (b.stage && (b.stage.say === o.step || (b.from && b.from.say === o.step))) fade(b, o.ways); })); };
+    g.append(h("div", ""), ...L.cols.map(c => h("div", "hd" + (L.every(c) ? " all" : ""), c)));
+    L.rows.forEach(r => { const idx = r.ph.map(p => L.cols.indexOf(p.l)), lo = Math.min(...idx), hi = Math.max(...idx);
+      const c = L.rows.length > 1 || L.from ? COL[r.k % COL.length] : "var(--acc)";
+      const nm = r.way ? h("button", "nm" + (r.way.status === "ok" ? "" : " bad"), r.way.name) : h("div", "");
+      if (r.way) { nm.type = "button"; nm.style.setProperty("--c", c); nm.title = "when this way applies"; nm.onclick = () => way(r, nm); marks.push(nm); if (r.way.status !== "ok" && !first) first = () => way(r, nm); }
+      g.append(nm); r.els = [nm];
+      L.cols.forEach((col, x) => { const p = r.ph.find(p => p.l === col), cell = h("div", "c" + (x === lo ? " first" : "") + (x === hi ? " last" : "") + (x < lo || x > hi ? " out" : ""));
+        cell.style.setProperty("--c", c); cell.dataset.col = bi + ":" + x; marks.push(cell); r.els.push(cell);
+        if (p) { p.btn = h("button", "stn" + (p.td ? " td" : "") + (p.bad ? " bad" : ""), p.s.length > 1 ? String(p.s.length) : ""); p.btn.type = "button";
+          p.btn.title = p.l + ": " + pl(p.s.length, "step") + (p.td ? ", " + pl(p.td, "way") + " of being turned down" : "") + (p.bad ? "; the model does not take this as told" : "");
+          p.btn.setAttribute("aria-label", p.btn.title); p.btn.onclick = () => station(r, p); marks.push(p.btn); cell.append(p.btn);
+          if (p.bad && !first) first = () => station(r, p); }
+        else if (x > lo && x < hi) cell.append(h("span", "skp"));
+        g.append(cell); }); });
+    // a station lights its whole column, so that the same phase of the other ways is seen beside it
+    L.rows.forEach(r => r.ph.forEach(p => p.col = marks.filter(m => m.dataset && m.dataset.col === bi + ":" + L.cols.indexOf(p.l))));
+    if (many) dr.hidden = true;
+    else dr.append("Choose a station to read its steps" + (L.rows.length > 1 ? ", or the name of a way to see when it applies." : "."));
+    // a block of a case with several choices says which choice it is, or that every run takes it
+    lines.append(h("div", "blk", many ? h("p", "bh", h("span", "bn", String(bi + 1)), h("b", "", L.stage ? L.stage.say : "Every run"),
+        L.from ? h("span", "cnt", "goes as chosen at “" + L.from.say + "”") : L.stage ? h("span", "cnt", "one of " + pl(L.rows.length, "way")) : null) : null,
+      h("div", "lns", g), dr)); });
+  const multi = B.some(L => L.rows.length > 1), anyTd = B.some(L => L.rows.some(r => r.ph.some(p => p.td)));
+  const key = h("p", "key", many ? h("span", "", "choose a station to read its steps, or the name of a way to see when it applies and what it goes with") : null,
+    multi ? h("span", "", "bold column: every way goes through it") : null, h("span", "", "number: steps inside"),
     anyTd ? h("span", "", "amber ring: can be turned down there") : null, multi ? h("span", "", "small ring: the way passes it by") : null);
   const fo = j.follows, n = (j.steps || []).length;
-  const body = h("div", "", h("p", "goal", j.goal), h("div", "lns", g), key, dr,
+  const body = h("div", "", h("p", "goal", j.goal), key, lines,
     fo ? h("p", "given", h("b", "", "Follows from: "), fo.journeys.length ? [fo.journeys.slice(0, 3).map((o, i) => [i ? ", " : "", jlink(fo.part, o)]),
         fo.journeys.length > 3 ? " and " + (fo.journeys.length - 3) + " more" : null] : fo.what,
       " in ", link(fo.part, file(fo.part)), (fo.also || []).map(o => ["; ", o.journeys.slice(0, 3).map((x, i) => [i ? ", " : "", jlink(o.part, x)]),
@@ -581,12 +603,12 @@ function journeys(a, D) {
     if (push) { if (location.hash !== at(id)) history.pushState(null, "", at(id));
       if (jx.getBoundingClientRect().top < 0) jx.scrollIntoView({ block: "start" }); }
     return true; };
-  const item = j => { const L = lanes(j), wn = walksOf(j).length, has = (c, f) => L.rows.some(r => r.ph.some(p => p.l === c && f(p)));
+  const item = j => { const B = lanes(j), wn = walksOf(j).length, has = (L, c, f) => L.rows.some(r => r.ph.some(p => p.l === c && f(p)));
     const x = link([h("div", "", h("div", "t", j.title), h("span", "mono", j.id)),
-      h("div", "strip2", L.cols.map(c => { const e = h("span", "ph" + (has(c, p => p.bad) ? " bad" : "") + (has(c, p => p.td) ? " td" : "") + (L.every(c) ? "" : " opt"), c);
-        e.title = (L.every(c) ? "every way goes through this" : "only some ways go through this") + (has(c, p => p.td) ? "; it can be turned down here" : ""); return e; })),
+      h("div", "strip2", B.map((L, bi) => [bi ? h("span", "bsep", "›") : null, L.cols.map(c => { const e = h("span", "ph" + (has(L, c, p => p.bad) ? " bad" : "") + (has(L, c, p => p.td) ? " td" : "") + (L.every(c) ? "" : " opt"), c);
+        e.title = (L.every(c) ? "every way goes through this" : "only some ways go through this") + (has(L, c, p => p.td) ? "; it can be turned down here" : ""); return e; })])),
       h("div", "tags", bad(j) ? h("span", "tg2 bad", "✕ fails") : null, chg(j) ? h("span", "tg2", "● changed") : null,
-        L.rows.length > 1 ? h("span", "tg2", pl(L.rows.length, "way")) : null, wn ? h("span", "tg2 q", pl(wn, "walkthrough")) : null)], at(j.id), "jo");
+        B.length > 1 ? h("span", "tg2", pl(B.filter(L => L.stage && !L.from).length, "choice")) : B[0].rows.length > 1 ? h("span", "tg2", pl(B[0].rows.length, "way")) : null, wn ? h("span", "tg2 q", pl(wn, "walkthrough")) : null)], at(j.id), "jo");
     x.onclick = e => { e.preventDefault(); sel(j.id, true); }; return x; };
   const group = tops => tops.forEach(j => nav.append(item(j)));
   // first the business cases, by who starts them; then what another system starts, and what follows
