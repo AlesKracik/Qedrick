@@ -198,9 +198,15 @@ structure Step (α : Type) where
   actions : List α
   /-- For a step in which the person only looks: the read-only way in that shows it, by its place in the code. -/
   looks : String := ""
+  /-- The phase of the case the step belongs to, in a word or two ("copy", "send"). The readback draws
+  a case as its phases and shows the steps of one phase on demand; steps in a row with the same phase
+  are one phase. Without it the step is drawn under the name of its action. -/
+  phase : String := ""
 
 /-- A step of a journey: `.step "The operator adds a VM." [.enroll "a", .enroll "b"]`. -/
 def Step.step {α : Type} (say : String) (actions : List α) : Step α := { say, actions }
+/-- The same step, told as part of a phase of the case: `(.step "The disks are read." [.read]).inPhase "copy"`. -/
+def Step.inPhase {α : Type} (st : Step α) (phase : String) : Step α := { st with phase }
 /-- A step in which the person only looks at something and nothing changes: `.look "The person
 opens the list of plans." "rest/PlanController.kt:40"`. Its evidence is the read-only way in
 that the part lists at that place. -/
@@ -234,6 +240,8 @@ structure Stage (α : Type) where
   tied : Bool := false
   /-- For a step in which the person only looks: see `Step.look`. -/
   looks : String := ""
+  /-- The phase of the case a step every run takes belongs to; see `Step.phase`. -/
+  phase : String := ""
 
 /-- A step of a journey: `.step "The operator adds a VM." [.enroll "a", .enroll "b"]`. -/
 def Stage.step {α : Type} (say : String) (actions : List α) : Stage α := { say, actions }
@@ -249,13 +257,15 @@ nothing to do here:
 def Stage.asChosen {α : Type} (say : String) (ways : List (Way α)) : Stage α := { say, ways, tied := true }
 /-- The same step with other evidence for where the first is not accepted: `(.step "The run is reported finished." [.finish 1]).or [.finish 2]`. -/
 def Stage.or {α : Type} (st : Stage α) (actions : List α) : Stage α := { st with orElse := st.orElse ++ [actions] }
-instance {α : Type} : Coe (Step α) (Stage α) := ⟨fun s => { say := s.say, actions := s.actions, looks := s.looks }⟩
+/-- The same step, told as part of a phase of the case; see `Step.inPhase`. -/
+def Stage.inPhase {α : Type} (st : Stage α) (phase : String) : Stage α := { st with phase }
+instance {α : Type} : Coe (Step α) (Stage α) := ⟨fun s => { say := s.say, actions := s.actions, looks := s.looks, phase := s.phase }⟩
 
 /-- The steps the stage comes to in state `s` when its choice is taken the `k`-th way. -/
 def Stage.taken {σ α : Type} (step : α → σ → Option σ) (s : σ) (st : Stage α) (w : Option (Way α)) : List (Step α) :=
   if st.ways.isEmpty then
     let goes (as : List α) := (as.foldl (init := some s) fun s a => s.bind (step a)).isSome
-    [{ say := st.say, actions := ((st.actions :: st.orElse).find? goes).getD st.actions, looks := st.looks }]
+    [{ say := st.say, actions := ((st.actions :: st.orElse).find? goes).getD st.actions, looks := st.looks, phase := st.phase }]
   else (w.map (·.steps)).getD []
 /-- Every action a stage can take, whichever way. -/
 def Stage.all {α : Type} (st : Stage α) : List α := st.actions ++ st.orElse.flatten ++ st.ways.flatMap (·.steps.flatMap (·.actions))
@@ -1311,7 +1321,7 @@ private def build [Hashable σ] [Repr σ] [Repr α] (A : Area σ α)
           ("say", .str st.say), ("actions", .arr (st.actions.map (.str ∘ label)).toArray),
           ("names", .arr (stepNames.eraseDups.map .str).toArray),
           ("continues", .arr (((takenUp ++ leadsOn).filter fun (as, _) => stepNames.any as.contains).map (·.2)).toArray),
-          ("looks", .str st.looks),
+          ("looks", .str st.looks), ("phase", .str st.phase),
           ("screens", .arr (((A.surface.filter fun e => (e.owns && e.actions.any stepNames.contains)
               || (st.looks != "" && e.reads && e.meets { what := "", code := st.looks })).flatMap (·.seen)).map fun x =>
             Json.mkObj [("screen", .str x.screen), ("control", .str x.control), ("ui", .str x.ui), ("shot", .str x.shot)]).toArray),

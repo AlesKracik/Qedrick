@@ -116,7 +116,7 @@ td.c{white-space:pre-wrap;word-break:break-word}
 .fam .br .vl.end{flex:1 0 14px}
 .fam .pill{max-width:150px;padding:4px 10px;border-radius:14px;background:var(--acc);color:var(--surf);font-size:12.5px;line-height:1.25;text-align:center;border:0}
 .fam .pill{cursor:pointer}
-.jx{display:grid;grid-template-columns:minmax(210px,290px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.jx{margin-top:8px}
 .jn{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:6px}
 .jn .about{margin:12px 8px 4px}.jn .about:first-child{margin-top:4px}
 .jn .by{margin:16px 8px 2px;font-size:13px;font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:10px}.jn .by:first-child{margin-top:4px;border-top:0;padding-top:0}
@@ -135,7 +135,46 @@ td.c{white-space:pre-wrap;word-break:break-word}
 .tab.on{background:var(--acc);color:var(--surf)}.tab.on .mk{color:inherit}
 .fs.ch{display:block}.fs.ch>.mo{border-color:var(--acc);max-width:none}.wy{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
 .fam .pill.bad{background:var(--bad)}
-@media (max-width:820px){.jx{grid-template-columns:1fr}.jn{position:static;max-height:230px}}
+.ov{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.ov h3{margin:12px 0 2px}.ov h3:first-child{margin-top:8px}
+.jo{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:6px}
+.jo:hover{background:var(--accb)}.jo .t{font-weight:600;font-size:14px;line-height:1.3}.jo .mono{font-size:11px;color:var(--mut)}
+.jo .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tg2{font-size:11.5px;border-radius:4px;padding:1px 6px;background:var(--accb);color:var(--acc);white-space:nowrap}.tg2.bad{background:var(--badb);color:var(--bad)}.tg2.q{background:var(--bg);color:var(--mut)}
+.strip2{display:flex;align-items:center;flex-wrap:wrap}
+.ph{font-size:11.5px;padding:1px 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--surf);margin:2px 12px 2px 0;position:relative;white-space:nowrap}
+.ph:not(:last-child)::after{content:"";position:absolute;right:-13.5px;top:50%;width:12px;height:1.5px;background:var(--line)}
+.ph.td::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin-right:5px;vertical-align:middle}
+.ph.opt{border-style:dashed;color:var(--mut)}.ph.bad{border-color:var(--bad);color:var(--bad)}
+.bk{border:0;background:none;padding:0;color:var(--acc)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut);margin:6px 0}
+.lns{overflow-x:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 10px}
+.lg{display:grid;align-items:center;min-width:max-content}
+.lg .hd{font-size:11.5px;color:var(--mut);text-align:center;padding:0 6px 6px;white-space:nowrap}.lg .hd.all{color:var(--ink);font-weight:700}
+.lg .nm{font:inherit;font-size:13px;font-weight:600;text-align:left;border:0;border-radius:0;padding:6px 12px 6px 0;position:sticky;left:0;background:var(--surf);z-index:2;max-width:250px;color:var(--c);line-height:1.25}
+.lg .nm.bad{color:var(--bad)}.lg .nm.on{text-decoration:underline}
+.lg .c{height:38px;position:relative;display:flex;align-items:center;justify-content:center;min-width:58px}
+.lg .c::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:var(--c);opacity:.35}
+.lg .c.first::before{left:50%}.lg .c.last::before{right:50%}.lg .c.out::before,.lg .c.first.last::before{display:none}
+.lg .c.col{background:var(--bg)}
+.stn{position:relative;z-index:1;min-width:24px;height:24px;border-radius:12px;border:0;background:var(--c);color:#fff;font-size:11.5px;font-weight:700;padding:0 6px}
+.stn.td{box-shadow:0 0 0 3px var(--warnb),0 0 0 4.5px var(--warn)}.stn.bad{background:var(--bad)}.stn.on{outline:3px solid var(--ink);outline-offset:2px}
+.skp{position:relative;z-index:1;width:7px;height:7px;border-radius:50%;background:var(--surf);border:1.5px solid var(--c);opacity:.5}
+.drl{border-left:4px solid var(--acc);background:var(--surf);border-radius:0 8px 8px 0;padding:8px 12px;margin:0 0 12px}
+.drl>.own{margin-bottom:6px}.drl.none{border-left-color:var(--line);color:var(--mut);font-size:13px}
+.more{margin:4px 0 10px}.more>summary{cursor:pointer;color:var(--mut);font-size:13px}
+.dg .nd.pk{cursor:pointer}.dg .nd.grp{stroke-dasharray:5 3}.dg .nd.on{fill:var(--accb);stroke:var(--acc);stroke-width:3}.dg text.pk{cursor:pointer}
+.mem{font-size:13.5px;padding:3px 0;border-top:1px solid var(--line)}.mem:first-of-type{border-top:0}
+.wm{border-collapse:collapse;font-size:13px;margin:4px 0;width:auto}
+.wm th{font-weight:600;text-align:left;padding:3px 10px 3px 0;white-space:nowrap;border:0;background:none}
+.wm td{width:32px;min-width:32px;height:28px;text-align:center;border:0;border-left:1px solid var(--line);padding:0;cursor:pointer}
+.wm thead td{font-size:12px;color:var(--mut);height:24px}
+.wm td.ref{background:repeating-linear-gradient(45deg,transparent 0 5px,var(--warnb) 5px 10px)}
+.wm td.bad{background:var(--badb);color:var(--bad);font-weight:700}
+.wm td.cur{background:var(--accb);outline:2px solid var(--acc);outline-offset:-2px}
+.wm .d{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--acc)}
+.wg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.wg .tl{padding-left:0}.wg .tl::before{display:none}.wg .mo>.dot{display:none}
+@media (max-width:820px){.jo{grid-template-columns:1fr}.jo .tags{justify-content:flex-start}}
 .mo.ref{border:1px dashed var(--warn);background:var(--warnb)}.mo.ref .dot{border:2px dashed var(--warn)}
 .mo.bad{border:1px solid var(--bad);border-left-width:5px;background:var(--badb)}.mo.bad .dot{border-color:var(--bad);color:var(--bad)}
 .say{font-size:15.5px;font-weight:600;margin:0 0 4px}.badge.ref{color:var(--warn);margin-right:6px;font-weight:700}
@@ -215,7 +254,7 @@ function stepper(steps) {
 const origin = x => (x.sources || []).length ? "from: " + x.sources.join(", then: ") : "origin not recorded";
 
 // ---- state diagram ----
-function diagram(v) {
+function diagram(v, pick) {
   const inits = [].concat(v.initial), names = [...new Set([...inits, ...v.edges.flatMap(e => [e[0], e[2]])])];
   const out = {}; names.forEach(x => out[x] = []);
   v.edges.forEach(e => out[e[0]].push(e[2]));
@@ -265,10 +304,46 @@ function diagram(v) {
     const lab = s("text", { x: lx, y: ly + 4, "text-anchor": "middle", class: "lb" }, text); svg.append(lab);
   }
   for (const nm of names) { const p = pos[nm];
-    svg.append(s("rect", { x: p.x - p.w / 2, y: p.y - H / 2, width: p.w, height: H, rx: 8, class: "nd" + (inits.includes(nm) ? " ini" : "") }),
-      s("text", { x: p.x, y: p.y + 4, "text-anchor": "middle" }, nm));
+    const box = s("rect", { x: p.x - p.w / 2, y: p.y - H / 2, width: p.w, height: H, rx: 8,
+        class: "nd" + (inits.includes(nm) ? " ini" : "") + (v.many && v.many.has(nm) ? " grp" : "") + (pick ? " pk" : "") }),
+      name = s("text", { x: p.x, y: p.y + 4, "text-anchor": "middle" }, nm);
+    if (pick) { name.setAttribute("class", "pk"); box.onclick = name.onclick = () => {
+      svg.querySelectorAll(".nd.on").forEach(x => x.classList.remove("on")); box.classList.add("on"); pick(nm); }; }
+    svg.append(box, name);
     if (inits.includes(nm)) svg.append(s("text", { x: p.x, y: p.y + H / 2 + 14, "text-anchor": "middle", class: "tag" }, "▶ START")); }
   return h("div", "dg", svg);
+}
+
+// The same machine with the states that are left in exactly the same way drawn as one, and the arrows
+// between the same two boxes as one. Nothing is left out: a box opens into its states.
+function folded(v) {
+  const inits = [].concat(v.initial), names = [...new Set([...inits, ...v.edges.flatMap(e => [e[0], e[2]])])];
+  const sig = x => v.edges.filter(e => e[0] === x).map(e => e[1] + "\0" + (e[2] === x ? "" : e[2])).sort().join("\n");
+  const groups = []; names.forEach(x => { const k = sig(x); let g = groups.find(g => g.k === k); if (!g) groups.push(g = { k, m: [] }); g.m.push(x); });
+  groups.forEach(g => g.label = g.m.length > 1 ? g.m.length + " alike: " + g.m[0] + ", …" : g.m[0]);
+  const of = x => groups.find(g => g.m.includes(x)), pairs = new Map();
+  v.edges.forEach(([a, act, b]) => { const k = of(a).label + "\0" + of(b).label; if (!pairs.has(k)) pairs.set(k, []); if (!pairs.get(k).includes(act)) pairs.get(k).push(act); });
+  const edges = [...pairs].map(([k, acts]) => { const [a, b] = k.split("\0");
+    return [a, acts.length > 3 ? acts.slice(0, 2).join(", ") + " +" + (acts.length - 2) : acts.join(", "), b]; });
+  return { groups, arrows: pairs.size, states: names.length,
+    v: { name: v.name, initial: [...new Set(inits.map(x => of(x).label))], edges, many: new Set(groups.filter(g => g.m.length > 1).map(g => g.label)) } };
+}
+// One state machine: the drawing, folded where states are alike, and under it what is asked about the state that is chosen.
+function machine(v) {
+  const f = folded(v), box = h("div"), uniq = xs => [...new Set(xs)]; let fold = f.groups.length < f.states;
+  const draw = () => { const dr = h("div", "drl none", "Choose a state to see how it is reached and left." + (fold ? " A dashed box stands for several states that are left in exactly the same way." : ""));
+    const pick = nm => { const m = fold ? f.groups.find(g => g.label === nm).m : [nm];
+      const out = uniq(v.edges.filter(e => m.includes(e[0]) && !m.includes(e[2])).map(e => e[1] + " → " + e[2]));
+      const among = uniq(v.edges.filter(e => m.includes(e[0]) && m.includes(e[2])).map(e => e[1]));
+      const into = x => uniq(v.edges.filter(e => e[2] === x && e[0] !== x).map(e => e[1] + " from " + e[0]));
+      dr.className = "drl"; dr.replaceChildren(...[h("p", "own me", m.length > 1 ? m.length + " states, left in the same way" : "state"),
+        m.map(x => h("div", "mem", h("b", "", x), h("span", "sub", " reached by: " + (into(x).join("; ") || "nothing; it is where the thing starts")))),
+        h("div", "mem", h("b", "", "Left by: "), out.join("; ") || "nothing: " + (m.length > 1 ? "these are final" : "it is final")),
+        among.length ? h("div", "mem", h("b", "", "Stays" + (m.length > 1 ? " among these" : "") + " on: "), among.join(", ")) : null].flat().filter(Boolean)); };
+    const tog = h("button", "", fold ? "show every state" : "fold states that are alike"); tog.onclick = () => { fold = !fold; draw(); };
+    box.replaceChildren(...[f.groups.length < f.states ? h("p", "sub", fold ? f.states + " states drawn as " + f.groups.length + ", " + v.edges.length + " transitions as " + f.arrows + " arrows. " : "", tog) : null,
+      diagram(fold ? f.v : v, pick), dr].filter(Boolean)); };
+  draw(); return box;
 }
 
 // ---- sections ----
@@ -322,12 +397,36 @@ function moment(m, i, prev, req, prevV) {
 }
 // A walkthrough: one specific run, moment by moment.
 function walkthrough(w, req, ms) {
-  const cls = w.status === "ok" ? "ok" : "failed", d = h("details", "row ex jr " + cls), tl = h("div", "tl");
-  d.open = w.status !== "ok" || !!(ms && ms.length); let prev = new Map(w.start || []), prevV = new Map(w.startViews || []);
-  (w.moments || []).forEach((m, i) => { tl.append(moment(m, i, prev, req, prevV));
-    if (!m.refused) { if (m.state) prev = new Map(m.state); if (m.views) prevV = new Map(m.views); } });
-  d.append(h("summary", "", h("span", "id mono", w.id), h("b", "", w.title), h("span", "badge " + cls, ICON[cls]), ms ? ms.map(mark) : null),
-    h("div", "", w.goal ? h("p", "goal", w.goal) : null, (w.sources || []).length ? h("p", "verd", origin(w)) : null, tl));
+  const cls = w.status === "ok" ? "ok" : "failed", d = h("details", "row ex jr " + cls), mo = w.moments || [];
+  d.open = w.status !== "ok" || !!(ms && ms.length);
+  const body = h("div", "", w.goal ? h("p", "goal", w.goal) : null);
+  d.append(h("summary", "", h("span", "id mono", w.id), h("b", "", w.title), h("span", "badge " + cls, ICON[cls]), ms ? ms.map(mark) : null), body);
+  // what stood before each moment: the model state, and the area's named views of it
+  const before = []; let prev = new Map(w.start || []), prevV = new Map(w.startViews || []);
+  mo.forEach(m => { before.push([prev, prevV]); if (!m.refused) { if (m.state) prev = new Map(m.state); if (m.views) prevV = new Map(m.views); } });
+  const card = i => moment(mo[i], i, before[i][0], req, before[i][1]);
+  const src = (w.sources || []).length ? h("details", "more", h("summary", "", "where this comes from"), h("p", "verd", origin(w))) : null;
+  if (mo.length < 2) { body.append(h("div", "tl", mo.map((m, i) => card(i)))); if (src) body.append(src); return d; }
+  // The whole run at once: the things of the area down the side, the moments across, a dot where a moment
+  // changed a thing. Only the moment that is chosen is told in words.
+  const named = (w.startViews || []).length > 0, k = named ? 1 : 0, at = m => new Map((named ? m.views : m.state) || []);
+  const changed = (i, t) => !mo[i].refused && (named ? mo[i].views : mo[i].state) && before[i][k].get(t) !== at(mo[i]).get(t);
+  const things = [...new Set([...(named ? w.startViews : w.start || []).map(x => x[0]), ...mo.flatMap(m => [...at(m).keys()])])];
+  const moving = things.filter(t => mo.some((m, i) => changed(i, t))), wrong = m => m.asTold === false || m.outcome === false;
+  let cur = Math.max(0, mo.findIndex(wrong));
+  const box = h("div", "wg"), told = h("div", "tl"), cells = [];
+  const cell = (i, inner) => { const m = mo[i], c = h("td", wrong(m) ? "bad" : m.refused ? "ref" : "", inner);
+    c.title = (i + 1) + ". " + (m.refused ? "⊘ turned down: " : "") + m.say; c.onclick = () => { cur = i; draw(); }; cells.push([i, c]); return c; };
+  const tb = h("table", "wm", h("thead", "", h("tr", "", h("th", "", ""), mo.map((m, i) => cell(i, String(i + 1))))),
+    h("tbody", "", moving.map(t => h("tr", "", h("th", named ? "" : "mono", t), mo.map((m, i) => cell(i, changed(i, t) ? h("span", "d") : null))))));
+  const draw = () => { cells.forEach(([i, c]) => c.classList.toggle("cur", i === cur)); told.replaceChildren(card(cur)); };
+  box.tabIndex = 0; box.onkeydown = e => { if (e.target.closest(".chip, summary")) return;
+    if (e.key === "ArrowLeft" && cur > 0) { cur--; draw(); e.preventDefault(); }
+    if (e.key === "ArrowRight" && cur < mo.length - 1) { cur++; draw(); e.preventDefault(); } };
+  box.append(h("div", "tw", tb), h("p", "key", h("span", "", "● the moment changed this"), mo.some(m => m.refused) ? h("span", "", "hatched: turned down, nothing changes") : null,
+      things.length > moving.length ? h("span", "", pl(things.length - moving.length, "thing") + " never change" + (things.length - moving.length === 1 ? "s" : "") + " and " + (things.length - moving.length === 1 ? "is" : "are") + " not drawn") : null,
+      h("span", "", "← → move")), told);
+  body.append(box); if (src) body.append(src); draw();
   return d;
 }
 // A journey: the usual course of a business case as a graph. The steps run down the page;
@@ -343,28 +442,28 @@ function reqChips(ids, req) {
     b.onclick = () => { p.hidden = !p.hidden; b.setAttribute("aria-expanded", String(!p.hidden)); }; more.append(p); return b; });
   return [chips.length ? h("div", "", chips) : null, more];
 }
-// One business case with its variants as one flow. The case told in general is the trunk. Where a variant
-// takes a step another way (more steps, other steps, none) it leaves the trunk there and comes back to it.
-// Steps are compared by the actions they take: a run of steps with the same actions stands for one step of the trunk.
 // every step a journey can take, whichever way its choices go
 const plain = j => (j.steps || []).flatMap(st => st.ways ? st.ways.flatMap(w => w.steps || []) : [st]);
-// The whole case as a decision graph: a step every run takes is a box on the line; a step that can go
-// several ways is a decision, with one branch for each way, named and nothing more, and the branches join again.
-function flow(j, open) {
-  if (!(j.steps || []).some(st => st.ways)) return null;
-  const tags = st => { const td = new Set(st.turnedDown || []).size, ps = [...new Set((st.continues || []).map(o => o.part))];
-    return [st.repeats ? h("span", "tg nx", "↻ can repeat") : null, td ? h("span", "tg td", "⊘ " + pl(td, "way") + " turned down") : null,
-      ps.length ? h("span", "tg nx", "→ continues in " + ps.join(", ")) : null]; };
-  const gx = h("div", "gx");
-  (j.steps || []).forEach((st, i) => {
-    if (i) gx.append(h("div", "vl to"));
-    if (!st.ways) { gx.append(h("div", "bx", h("p", "tt", st.say), h("div", "", tags(st)))); return; }
-    gx.append(h("div", "dc", h("p", "tt", st.say), h("p", "sub", st.asChosen ? "as chosen above" : "one of " + pl(st.ways.length, "way"))), h("div", "vl"),
-      h("div", "brs", st.ways.map((w, k) => { const pill = h("button", "pill" + (w.status === "ok" ? "" : " bad"), w.name);
-        pill.title = "show this way below"; pill.onclick = () => open(i, k, true);
-        return h("div", "br", h("div", "vl to"), pill, h("div", "vl end")); })));
-    if (i === j.steps.length - 1) gx.append(h("div", "vl")); });
-  return h("div", "fam", h("p", "sub", "The whole case as a decision graph. A box is a step every run takes; a pointed box is a step that can go several ways, with one branch for each way. A way's name shows its steps in full below."), gx);
+// A case as its phases. Each way the case can go is a row; a phase is a run of steps told under one name:
+// the phase the model gives the step, or else the action it takes. The columns are the phases of all the
+// ways in the order the ways go through them, so that a column shows what the ways share and where they part.
+const phaseOf = st => st.phase || (st.names || []).join(", ") || (st.looks ? "looks" : "step");
+function lanes(j) {
+  const stages = j.steps || [], lead = stages.find(st => st.ways && !st.asChosen);
+  const rows = (lead ? lead.ways : [null]).map(w0 => { const steps = [];
+    stages.forEach(st => { if (!st.ways) steps.push(st);
+      else if (st === lead || st.asChosen) { const w = st.ways.find(w => w.name === w0.name); if (w) steps.push(...(w.steps || [])); }
+      // a further choice of its own is one station that opens into its ways
+      else steps.push({ say: st.say, choice: st, phase: "one of " + pl(st.ways.length, "way"),
+        turnedDown: st.ways.flatMap(w => (w.steps || []).flatMap(x => x.turnedDown || [])), asTold: st.ways.every(w => w.status === "ok") }); });
+    const ph = [], seen = new Map();
+    steps.forEach(st => { const l = phaseOf(st); if (ph.length && ph[ph.length - 1].base === l) ph[ph.length - 1].s.push(st); else ph.push({ base: l, s: [st] }); });
+    ph.forEach(p => { const k = (seen.get(p.base) || 0) + 1; seen.set(p.base, k); p.l = k > 1 ? p.base + " " + k : p.base;
+      p.td = new Set(p.s.flatMap(x => x.turnedDown || [])).size; p.bad = p.s.some(x => x.asTold === false); });
+    return { way: w0, ph }; });
+  const cols = [];
+  rows.forEach(r => { let at = -1; r.ph.forEach(p => { const k = cols.indexOf(p.l); if (k >= 0) at = k; else cols.splice(++at, 0, p.l); }); });
+  return { rows, cols, every: c => rows.every(r => r.ph.some(p => p.l === c)) };
 }
 function journey(j, req, ms, walks, wmark, shown) {
   const bad = j.status !== "ok" || walks.some(w => w.status !== "ok"), cls = bad ? "failed" : "ok";
@@ -399,37 +498,53 @@ function journey(j, req, ms, walks, wmark, shown) {
         ? h("details", "onj", h("summary", "", jlink(p, o), h("span", "cnt", pl(o.steps.length, "step"))), h("ol", "", o.steps.map(t => h("li", "", t))))
         : jlink(p, o)))));
     return h("div", "fs" + (st.repeats ? " loop" : ""), c, leaves); };
-  // a step that can go several ways shows one way at a time: its name chooses it
-  const pick = new Map();
-  (j.steps || []).forEach((st, i) => {
-    if (!st.ways) { fl.append(card(st, String(i + 1))); return; }
-    const body = h("div", "wy"), tabs = st.ways.map((w, k) => { const b = h("button", "tab", w.status === "ok" ? null : h("span", "mk violated", "✕ "), w.name);
-      b.type = "button"; b.onclick = () => show(k); return b; });
-    // a step that goes as chosen follows the choice: choosing a way in either shows the same way in the other
-    const none = name => { tabs.forEach(b => b.classList.remove("on")); body.replaceChildren(h("p", "sub", "Nothing to do here when “" + name + "” is chosen.")); };
-    const show = (k, scroll, quiet) => { const w = st.ways[k]; tabs.forEach((b, q) => b.classList.toggle("on", q === k));
-      if (!quiet) pick.forEach((o, q) => { if (q !== i && (o.tied || st.asChosen)) o.name(w.name); });
-      body.replaceChildren(...[w.given ? h("p", "given", h("b", "", "When: "), w.given) : null,
-        (w.only || []).map(o => h("p", "given", h("b", "", "Only where "), "“" + o.step + "” goes: ", o.ways.join(", ") || "no way", ".")),
-        w.status === "ok" ? null : h("p", "note", "the model does not take this way as told"),
-        (w.sources || []).length ? h("p", "verd", origin(w)) : null,
-        (w.steps || []).length ? h("div", "tl flow", w.steps.map((x, q) => card(x, (i + 1) + "." + (q + 1)))) : h("p", "sub", "This way has nothing to do at this step.")].flat().filter(Boolean));
-      if (scroll) box.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
-    const box = h("div", "fs ch", h("div", "mo", h("span", "dot", String(i + 1)), h("p", "own me", st.asChosen ? "goes as chosen above" : "goes one of " + pl(st.ways.length, "way")), h("p", "say", st.say),
-      h("div", "tabs", tabs), body));
-    pick.set(i, { show, tied: !!st.asChosen, name: n => { const k = st.ways.findIndex(w => w.name === n); if (k >= 0) show(k, false, true); else if (st.asChosen) none(n); } });
-    fl.append(box); });
-  // each choice starts at its first way (a failed one first); the steps that go as chosen follow
-  (j.steps || []).forEach((st, i) => { if (st.ways && !st.asChosen) { const k = st.ways.findIndex(w => w.status !== "ok"); pick.get(i).show(k < 0 ? 0 : k); } });
-  (j.steps || []).forEach((st, i) => { if (st.ways && st.asChosen && !fl.children[i].querySelector(".wy").childNodes.length) pick.get(i).show(0, false, true); });
+  // The case as lines: a row for each way it can go, a station where the way goes through a phase.
+  // Nothing is told in words until a station or a way is chosen.
+  const L = lanes(j), g = h("div", "lg"), dr = h("div", "drl none"), marks = [];
+  g.style.gridTemplateColumns = "minmax(0,auto) repeat(" + L.cols.length + ",minmax(58px,auto))";
+  const choose = (el, ...told) => { marks.forEach(x => x.classList.remove("on", "col")); el.forEach(x => x.classList.add(x.classList.contains("c") ? "col" : "on"));
+    dr.className = "drl"; dr.replaceChildren(...told.flat(Infinity).filter(Boolean)); };
+  const cards = (steps, pre) => h("div", "tl flow", steps.map((x, q) => card(x, pre + (q + 1))));
+  const station = (r, p) => choose([p.btn, ...p.col], h("p", "own me", (r.way ? r.way.name + " › " : "") + p.l + " · " + pl(p.s.length, "step")),
+    p.s.map(x => x.choice ? [h("p", "say", x.say), x.choice.ways.map(w => [h("p", "given", h("b", "", w.name), w.given ? ": " + w.given : null),
+      (w.steps || []).length ? cards(w.steps, "") : h("p", "sub", "This way has nothing to do here.")])] : null),
+    cards(p.s.filter(x => !x.choice), ""));
+  const way = (r, nm) => { const w = r.way; choose([nm], h("p", "own me", "way"), h("p", "say", w.name),
+    w.given ? h("p", "given", h("b", "", "When: "), w.given) : null,
+    (w.only || []).map(o => h("p", "given", h("b", "", "Only where "), "“" + o.step + "” goes: ", o.ways.join(", ") || "no way", ".")),
+    w.status === "ok" ? null : h("p", "note", "the model does not take this way as told"),
+    h("p", "sub", r.ph.map(p => p.l).join(" → ")), (w.sources || []).length ? h("p", "verd", origin(w)) : null); };
+  g.append(h("div", ""), ...L.cols.map(c => h("div", "hd" + (L.every(c) ? " all" : ""), c)));
+  let first = null;
+  L.rows.forEach((r, k) => { const idx = r.ph.map(p => L.cols.indexOf(p.l)), lo = Math.min(...idx), hi = Math.max(...idx), tint = "var(--acc)";
+    const COL = ["var(--acc)", "#1a7f4b", "#b46a00", "#8a3ffc", "#0e7c86", "#a2378f", "#5d667a", "#c2571a"], c = L.rows.length > 1 ? COL[k % COL.length] : tint;
+    const nm = r.way ? h("button", "nm" + (r.way.status === "ok" ? "" : " bad"), r.way.name) : h("div", "");
+    if (r.way) { nm.type = "button"; nm.style.setProperty("--c", c); nm.title = "when this way applies"; nm.onclick = () => way(r, nm); marks.push(nm); if (r.way.status !== "ok" && !first) first = () => way(r, nm); }
+    g.append(nm);
+    L.cols.forEach((col, x) => { const p = r.ph.find(p => p.l === col), cell = h("div", "c" + (x === lo ? " first" : "") + (x === hi ? " last" : "") + (x < lo || x > hi ? " out" : ""));
+      cell.style.setProperty("--c", c); cell.dataset.col = x; marks.push(cell);
+      if (p) { p.btn = h("button", "stn" + (p.td ? " td" : "") + (p.bad ? " bad" : ""), p.s.length > 1 ? String(p.s.length) : ""); p.btn.type = "button";
+        p.btn.title = p.l + ": " + pl(p.s.length, "step") + (p.td ? ", " + pl(p.td, "way") + " of being turned down" : "") + (p.bad ? "; the model does not take this as told" : "");
+        p.btn.setAttribute("aria-label", p.btn.title); p.btn.onclick = () => station(r, p); marks.push(p.btn); cell.append(p.btn);
+        if (p.bad && !first) first = () => station(r, p); }
+      else if (x > lo && x < hi) cell.append(h("span", "skp"));
+      g.append(cell); }); });
+  // a station lights its whole column, so that the same phase of the other ways is seen beside it
+  L.rows.forEach(r => r.ph.forEach(p => p.col = marks.filter(m => m.dataset && m.dataset.col === String(L.cols.indexOf(p.l)))));
+  dr.append("Choose a station to read its steps" + (L.rows.length > 1 ? ", or the name of a way to see when it applies." : "."));
+  const multi = L.rows.length > 1, anyTd = L.rows.some(r => r.ph.some(p => p.td));
+  const key = h("p", "key", multi ? h("span", "", "bold column: every way goes through it") : null, h("span", "", "number: steps inside"),
+    anyTd ? h("span", "", "amber ring: can be turned down there") : null, multi ? h("span", "", "small ring: the way passes it by") : null);
   const fo = j.follows, n = (j.steps || []).length;
-  const body = h("div", "", h("p", "goal", j.goal), (j.sources || []).length ? h("p", "verd", origin(j)) : null, flow(j, (i, k, sc) => pick.get(i).show(k, sc)),
+  const body = h("div", "", h("p", "goal", j.goal), h("div", "lns", g), key, dr,
     fo ? h("p", "given", h("b", "", "Follows from: "), fo.journeys.length ? [fo.journeys.slice(0, 3).map((o, i) => [i ? ", " : "", jlink(fo.part, o)]),
         fo.journeys.length > 3 ? " and " + (fo.journeys.length - 3) + " more" : null] : fo.what,
       " in ", link(fo.part, file(fo.part)), (fo.also || []).map(o => ["; ", o.journeys.slice(0, 3).map((x, i) => [i ? ", " : "", jlink(o.part, x)]),
         o.journeys.length > 3 ? " and " + (o.journeys.length - 3) + " more" : null, " in ", link(o.part, file(o.part))]), fo.led ? ", which comes to it on its way. Another system brings it in here; this part says when it is accepted and what it does." : ". That part says when it is accepted; this is what follows here.") : null,
     !fo && j.by ? h("p", "given", h("b", "", "Started by: "), j.by === "outside" ? "something outside the model" : j.by) : null,
-    j.given ? h("p", "given", h("b", "", "Starts with: "), j.given) : null, fl);
+    j.given ? h("p", "given", h("b", "", "Starts with: "), j.given) : null,
+    (j.sources || []).length ? h("details", "more", h("summary", "", "where this comes from"), h("p", "verd", origin(j))) : null);
+  if (first) first();
   if (walks.length) { body.append(h("h3", "", "Walkthroughs of this journey"));
     walks.forEach(w => body.append(walkthrough(w, req, wmark(w)))); }
   d.append(h("summary", "", h("span", "id mono", j.id), h("b", "", j.title), h("span", "badge " + cls, ICON[cls]),
@@ -454,34 +569,42 @@ function journeys(a, D) {
   const bad = j => j.status !== "ok" || walksOf(j).some(w => w.status !== "ok");
   const chg = j => !!(D && (D.j.get(j.id) || walksOf(j).some(w => wmark(w))));
   const at = id => "#" + file(a.area, id).split("#")[1];
-  const nav = h("nav", "jn"), pane = h("div", "jp"), jx = h("div", "jx", nav, pane), items = new Map();
-  nav.setAttribute("aria-label", "journeys");
-  const sel = (id, push) => { const j = js.find(x => x.id === id); if (!j) return false;
-    items.forEach((x, k) => { x.classList.toggle("on", k === id); if (k === id) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
+  // A part is read from the top down: first all its cases on one screen, each as the strip of its phases;
+  // then one case, as lines; then one phase of it, as steps.
+  const nav = h("div", "ov"), pane = h("div", "jp"), jx = h("div", "jx", nav, pane);
+  const sel = (id, push) => { const j = js.find(x => x.id === id);
+    if (!j) { pane.replaceChildren(); nav.hidden = false; return false; }
     const d = journey(j, req, D && D.j.get(j.id), walksOf(j), wmark, shown); d.open = true;
-    pane.replaceChildren(h("p", "crumb", a.area.replace("/", " › "), " › ", h("b", "", j.title)), d);
+    const bk = h("button", "bk", "← all " + js.length + " business cases of " + a.area); bk.type = "button";
+    bk.onclick = () => { sel(null); if (location.hash.includes("@")) history.pushState(null, "", location.hash.split("@")[0]); jx.scrollIntoView({ block: "nearest" }); };
+    pane.replaceChildren(h("p", "crumb", bk), d); nav.hidden = true;
     if (push) { if (location.hash !== at(id)) history.pushState(null, "", at(id));
       if (jx.getBoundingClientRect().top < 0) jx.scrollIntoView({ block: "start" }); }
     return true; };
-  const item = j => { const k = (j.steps || []).filter(st => st.ways && !st.asChosen).length, x = link([bad(j) ? h("span", "mk violated", "✕") : null, h("span", "mono", j.id), j.title,
-      k ? h("span", "cnt", pl(k, "choice")) : null, chg(j) ? h("span", "chgd", " ●") : null], at(j.id), "ji");
-    x.onclick = e => { e.preventDefault(); sel(j.id, true); }; items.set(j.id, x); return x; };
-  const group = tops => tops.forEach((j, k) => { if (j.about && (!k || tops[k - 1].about !== j.about)) nav.append(h("h3", "about", j.about)); nav.append(item(j)); });
+  const item = j => { const L = lanes(j), wn = walksOf(j).length, has = (c, f) => L.rows.some(r => r.ph.some(p => p.l === c && f(p)));
+    const x = link([h("div", "", h("div", "t", j.title), h("span", "mono", j.id)),
+      h("div", "strip2", L.cols.map(c => { const e = h("span", "ph" + (has(c, p => p.bad) ? " bad" : "") + (has(c, p => p.td) ? " td" : "") + (L.every(c) ? "" : " opt"), c);
+        e.title = (L.every(c) ? "every way goes through this" : "only some ways go through this") + (has(c, p => p.td) ? "; it can be turned down here" : ""); return e; })),
+      h("div", "tags", bad(j) ? h("span", "tg2 bad", "✕ fails") : null, chg(j) ? h("span", "tg2", "● changed") : null,
+        L.rows.length > 1 ? h("span", "tg2", pl(L.rows.length, "way")) : null, wn ? h("span", "tg2 q", pl(wn, "walkthrough")) : null)], at(j.id), "jo");
+    x.onclick = e => { e.preventDefault(); sel(j.id, true); }; return x; };
+  const group = tops => tops.forEach(j => nav.append(item(j)));
   // first the business cases, by who starts them; then what another system starts, and what follows
   // here from other parts: those are no business cases of their own
   const kinds = [["a person", "A person starts"], ["an API client", "An API client starts"], ["a schedule", "A schedule starts"]];
   const told = js.some(j => kinds.some(k => k[0] === j.by));
-  const head = (t, tip, sub) => { const hd = h("h3", "by" + (sub ? " low" : ""), t); if (tip) hd.title = tip; nav.append(hd); };
+  const head = (t, tip) => { const hd = h("h3", "", t); if (tip) hd.title = tip; nav.append(hd); };
   if (told) kinds.forEach(k => { const mine = js.filter(j => !j.follows && j.by === k[0]); if (mine.length) { head(k[1]); group(mine); } });
   const loose = js.filter(j => !j.follows && !kinds.some(k => k[0] === j.by)), sys = loose.filter(j => j.by === "another system" || j.by === "outside"),
     unsaid = loose.filter(j => !sys.includes(j));
   if (unsaid.length) { if (told) head("Not said who starts", "The way in these begin with does not say who uses it."); group(unsaid); }
-  if (sys.length) { head("Another system starts", "These begin with a message, a job's result or a call from a system no part models. They are no business cases of their own: something a person, an API client or a schedule started leads to them.", true); group(sys); }
+  if (sys.length) { head("Another system starts", "These begin with a message, a job's result or a call from a system no part models. They are no business cases of their own: something a person, an API client or a schedule started leads to them."); group(sys); }
   const after = js.filter(j => j.follows);
-  if (after.length) { head("What follows here from other parts", "These do not begin here: a person, an API client or a schedule starts them in another part, and they come here on their way.", true);
+  if (after.length) { head("What follows here from other parts", "These do not begin here: a person, an API client or a schedule starts them in another part, and they come here on their way.");
     group(after); }
   jx.sel = sel;
-  if (js.length) { out.push(jx); sel((js.find(bad) || js.find(chg) || js.find(j => kinds.some(k => k[0] === j.by)) || js[0]).id, false); }
+  if (js.length) out.push(h("p", "key", h("span", "", "one strip per case: its phases in order"), h("span", "", "dashed: only some ways go through it"),
+    h("span", "", "amber dot: can be turned down there"), h("span", "", "a case opens into its ways")), jx);
   (D ? D.rj : []).forEach(j => out.push(goneRow({ id: j.id, text: j.title }, "removed")));
   const rest = ws.filter(w => !js.some(j => j.id === w.journey));
   if (rest.length) { out.push(h("h3", "", "Other walkthroughs")); rest.forEach(w => out.push(walkthrough(w, req, wmark(w)))); }
@@ -644,7 +767,7 @@ function render(a, only) {
   const some = k => k ? k : 0;
   const js = a.journeys || [];
   const jsec = sec("Journeys", js.length, t.jBad + t.wBad ? (t.jBad + t.wBad) + " failed" : "", D && some(D.j.size + D.rj.length + D.w.size + D.rw.length),
-    js.length ? "Read these first. Each is one business case: its usual course step by step, and beside every step each way the system turns it down. Choose one on the left; where a step can go several ways, the flow shows them side by side and a way's name shows its steps in full. Walkthroughs under a journey are specific runs worth knowing." : "");
+    js.length ? "Read these first. Each strip is one business case, as the phases it goes through. Open a case to see the ways it can go as lines, a phase to read its steps, and a walkthrough under it for one specific run." : "");
   jsec.open = true; jsec.append(...journeys(a, D));
   const asm = a.assumptions || [], gas = D ? D.ras : [];
   if (asm.length || gas.length) {
@@ -739,14 +862,14 @@ function render(a, only) {
   if (lcs.length) { const vs = lcs.filter(v => keep(D && D.v.has(v.name), 0));
     const S = sec("State machines", lcs.length, "", D && some(D.v.size),
       "The principal state machines of the area: the life of each kind of thing, over all of them together. Arrows carry the action that makes the change.");
-    vs.forEach(v => { S.append(h("h3", "", v.name), diagram(v));
+    vs.forEach(v => { S.append(h("h3", "", v.name), machine(v));
       // the same machine as a table: a crowded drawing is easier to read this way
       const m = new Map(); v.edges.forEach(([x, act, y]) => { const k = x + "\0" + y; if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(act)) m.get(k).push(act); });
       const tb = h("tbody"); [...m].forEach(([k, acts]) => { const [x, y] = k.split("\0");
         tb.append(h("tr", "", h("td", "", x), h("td", "", "→ " + y), h("td", "mono", acts.join(", ")))); });
       const d = h("details", "sub", h("summary", "", "as a table (" + m.size + " transitions)"),
         h("div", "tw", h("table", "", h("thead", "", h("tr", "", ["from", "to", "by"].map(x => h("th", "", x)))), tb)));
-      d.open = m.size > 10; S.append(d); });
+      S.append(d); });
     hid(S, lcs.length - vs.length); }
   const gq = D ? D.rq : [];
   if (a.questions.length || gq.length) {
@@ -877,7 +1000,8 @@ else if (KIND === "index") {
       for (let e = x; e && e !== body; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
       if (x.getBoundingClientRect().top < 0 || x.getBoundingClientRect().top > innerHeight * .6) x.scrollIntoView({ block: "start" }); };
     const go = first => { const [p, id] = decodeURIComponent(location.hash.slice(1)).split("@"), at = areas.findIndex(a => partOf(a.area) === p);
-      if (first || (at >= 0 && at !== cur)) show(at >= 0 ? at : 0); if (id) reveal(id); };
+      if (first || (at >= 0 && at !== cur)) show(at >= 0 ? at : 0);
+      if (id) reveal(id); else { const x = body.querySelector(".jx"); if (x) x.sel(null); } };
     const ways = KIND === "area" ? sharedWays(areas) : null; if (ways) app.append(ways);
     app.append(h("div", "bar", areas.length > 1 ? tabs : null, all, tog), body); go(true);
     addEventListener("hashchange", () => go(false));
