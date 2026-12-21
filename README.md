@@ -112,6 +112,28 @@ The checker (`lake exe check`) goes through every area and does four things.
 
 The top of the page of `auth` in the example: what a run found, before anything else.
 
+### Journeys and walkthroughs
+
+People understand a system through what it is for, so the readback opens with the journeys and is read from the top down, in four levels. The pictures are the example's pages, as generated.
+
+**1. Every business case on one screen.** A journey is one business case in general terms: no particular customer, no counts. Each is a strip of the phases it goes through; an amber dot marks a phase where the system can turn a step down.
+
+![The three journeys of auth, each as a strip of its phases with the number of its walkthroughs](docs/img/journey-cases.png)
+
+**2. A case opens into the ways it can go.** A row for each way, a column for each phase, and a station where a way goes through a phase, so what the ways share and where they part is seen without reading.
+
+![Cancelling a subscription drawn as three lines: at once, the billing provider does not answer at first, the billing provider declines at first; all three go through cancel_subscription and expire_period](docs/img/journey-ways.png)
+
+**3. A station opens into its steps.** Beside every step stands each way the system can turn it down. The author writes only the usual course; the turned-down leaves are the area's refusal requirements for that step's action, so a negative decision cannot be forgotten, and each names the walkthroughs that show it.
+
+![Buying a seat, opened at hold: the step, that it can repeat, its requirement, and two ways it is turned down](docs/img/journey-steps.png)
+
+**4. A walkthrough is one specific run worth knowing**, told moment by moment: a failure and what follows, a boundary, a message that arrives twice. One card per moment says what happens in plain words, the requirements at work and what changed; where it matters, the outcome is checked.
+
+![A walkthrough of four moments, opened at the first: Bob cancels, the provider does not answer in time, he is still subscribed and billed; the outcome is checked](docs/img/walkthrough.png)
+
+Both are generated from a replay on the model, so neither can say something the model does not do, and both are replayed against bound code. [More](docs/reference.md#journeys-and-walkthroughs).
+
 ### How strong is a claim
 
 Each claim is reported at the strongest level it reached. The claim never changes to fit the level.
@@ -131,10 +153,6 @@ A part says what it requires as decision tables, one per kind of thing with a li
 ![The decision table of an account: one cell not decided, three inferred by the agent](docs/img/table.png)
 
 This is the account in `example/Areas/Auth`, as the readback shows it. From each table the checker makes finite checklists (every state against every action, who may take each action, what happens to an input that does not fit, what happens when nothing arrives), so how much is open is a number: `3 of 89 checklist items open`. The checklists are in the [reference](docs/reference.md#decision-tables-and-discovery).
-
-### Journeys and walkthroughs
-
-A journey is one business case in general terms, drawn as its usual course with, beside every step, each way the system can turn it down. A walkthrough is one specific run worth knowing, told moment by moment: a failure and what follows, a boundary, a message that arrives twice. The picture under [step 3](#3-read-it-back) shows one of each. Both are generated from a replay on the model, so neither can say something the model does not do. [More](docs/reference.md#journeys-and-walkthroughs).
 
 ### Open questions
 
