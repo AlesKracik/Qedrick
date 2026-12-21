@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">How Qedrick works</title><desc id="d">Nested boxes showing how far each level reaches. Level 1, proven: every size and every step. Inside it, level 2, searched: every reachable state of the declared scope. Inside that, level 3, searched until the budget ran out: the first N steps. The code check covers the transitions it drove, inside the scope, and is evidence, not proof.</desc>
+<style>
+ .tx{fill:#1f2328} .mu{fill:#59636e} .band{fill:#818b98;fill-opacity:.09}
+ .ring{stroke:#818b98;stroke-width:2.2;fill:none;stroke-linecap:round} .ah{fill:#818b98} .dash{stroke-dasharray:6 6}
+ .np{fill:#ddf4ff;stroke:#0969da} .na{fill:#fff8c5;stroke:#9a6700} .nc{fill:#dafbe1;stroke:#1a7f37}
+ .lp{fill:#0969da} .la{fill:#9a6700} .lc{fill:#1a7f37}
+ .n{stroke-width:1.4} .hub{stroke-width:2}
+ .nx{fill:#f4f5f6;stroke:#59636e;stroke-width:1.4;stroke-dasharray:6 4} .nxw{fill:#ffffff}
+ @media (prefers-color-scheme: dark){
+  .tx{fill:#f0f6fc} .mu{fill:#9198a1} .ring{stroke:#656c76} .ah{fill:#656c76}
+  .np{fill:#0c2d6b;stroke:#4493f8} .na{fill:#4d2d00;stroke:#d29922} .nc{fill:#0f3d1e;stroke:#3fb950}
+  .lp{fill:#79c0ff} .la{fill:#e3b341} .lc{fill:#56d364}
+  .nx{fill:#171c23;stroke:#9198a1} .nxw{fill:#0d1117}
+ }
+</style>
+<rect class="n nc" x="20" y="20" width="720" height="290" rx="12" fill-opacity="0.3"/>
+<text class="tx" x="38" y="47" text-anchor="start" font-size="14" font-weight="600">Level 1: proven</text>
+<text class="mu" x="38" y="66" text-anchor="start" font-size="12" >every size, every step</text>
+<rect class="n nc" x="60" y="84" width="640" height="206" rx="12" fill-opacity="0.55"/>
+<text class="tx" x="78" y="111" text-anchor="start" font-size="14" font-weight="600">Level 2: searched</text>
+<text class="mu" x="78" y="130" text-anchor="start" font-size="12" >every reachable state of the declared scope</text>
+<rect class="n nc" x="100" y="148" width="560" height="122" rx="12" fill-opacity="0.55"/>
+<text class="tx" x="118" y="175" text-anchor="start" font-size="14" font-weight="600">Level 3: searched until the budget ran out</text>
+<text class="mu" x="118" y="194" text-anchor="start" font-size="12" >the first N steps</text>
+<rect class="n na" x="340" y="208" width="300" height="48" rx="9"/>
+<text class="tx" x="490" y="229" text-anchor="middle" font-size="13" >Code check: the transitions it drove</text>
+<text class="mu" x="490" y="246" text-anchor="middle" font-size="11.5" >evidence, not proof</text>
+</svg>

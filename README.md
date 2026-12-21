@@ -106,18 +106,17 @@ The checker (`lake exe check`) goes through every area and does four things.
 3. **Checks the code**, for areas bound to code (see below).
 4. **Reports.** It writes `ledger/<area>.json` (committed, so a change in what is verified shows up in the diff) and the readback under `out/readback/` (the pages a person reads: one per area, and one per change), and fails if anything is violated.
 
+![The top of an area's page: no claims violated, none below target, 15 ok, 0 of 10 requirements proven for all sizes, 3 journeys and 3 walkthroughs ok, 22 open questions, scope exhausted at 27,121 states, code agrees](docs/img/summary.png)
+
+The top of the page of `auth` in the example: what a run found, before anything else.
+
 ### How strong is a claim
 
 Each claim is reported at the strongest level it reached. The claim never changes to fit the level.
 
-| Level | Meaning | How it is reached |
-|---|---|---|
-| 1 | Proven for all sizes and all steps | A kernel-checked proof is attached |
-| 2 | Holds in every reachable state of the declared scope | The search finished |
-| 3 | No counterexample within N steps | The search stopped at the budget |
-| 5 | Not verified | The requirement never applied, or the claim is violated |
+![Two ladders, strongest at the top. Model: 1 proven for all sizes and steps, 2 holds in every reachable state of the declared scope, 3 no counterexample within N steps, 4 randomized runs (not built), 5 not verified. Code: 1 proof that the code matches the model (not built; possible with Rattle), 2 every path to a bound (not built), 3 every action sequence to a depth (not built), 4 driven through every transition of the scope, 5 journeys and walkthroughs replayed, 6 not checked](docs/img/ladders.svg)
 
-Invariants are expected to reach level 1 and requirements level 2. Anything weaker is shown as "below target". A requirement can carry a proof as well (`proven` in the area), and is then reported as proven for all sizes and steps; `/spec` tries it for every requirement, critical or not, once the search is clean: most are proven by one line, and the attempt finds claims that hold only because of the scope.
+There are two ladders: one for whether a claim is true of the model, one for whether the code does what the model does. Invariants are expected to reach level 1 and requirements level 2. Anything weaker is shown as "below target". A requirement can carry a proof as well (`proven` in the area), and is then reported as proven for all sizes and steps; `/spec` tries it for every requirement, critical or not, once the search is clean: most are proven by one line, and the attempt finds claims that hold only because of the scope.
 
 ### Decision tables and discovery
 
@@ -151,7 +150,7 @@ On every run the checker drives the code through the model: every state of the s
 
 **Drift** is the same check failing later. A person decides which of three things happened: the code is wrong, the model is wrong, or the change is deliberate and the requirement changes first.
 
-The code verdict sits on its own scale. Agreement on every transition of the scope, or of the first N steps when the budget runs out, is reported as level 4: model-driven runs, systematic instead of random. It is evidence, not proof: code that remembers more than the binding observes can still differ on a path the check did not take.
+The code verdict sits on its own ladder, the right one in the picture under [How strong is a claim](#how-strong-is-a-claim). Agreement on every transition of the scope, or of the first N steps when the budget runs out, is reported as level 4: model-driven runs, systematic instead of random. It is evidence, not proof: code that remembers more than the binding observes can still differ on a path the check did not take.
 
 ## Changes and git
 
@@ -168,6 +167,8 @@ When `lake exe check` passes, then for every area:
 - every journey and walkthrough is a run the model takes;
 - for an area bound to code, on every transition the check drove, the code accepted and refused what the model does and showed what the model expects.
 
+![How far each level reaches: level 1 covers every size and every step; level 2 every reachable state of the declared scope; level 3 the first N steps; the code check covers the transitions it drove](docs/img/reach.svg)
+
 It does not say:
 
 - that a requirement says what you meant. This can be narrowed, by questions and by the readback, and not proven;
@@ -181,6 +182,11 @@ So a person still reads: the requirements and invariants as the readback states 
 
 ## What is trusted
 
+![Trusted with nothing checking it: the Lean kernel, the definitions of reachable and proven, the gate. Trusted, argued and tested but not proven: the search, the Lean compiler, state fingerprints, the readback generator, the adapter and the binding, git and the ledger. Not trusted: the model, the proofs, the code and everything else the agent writes](docs/img/trust.svg)
+
+<details>
+<summary>The trusted parts, exactly</summary>
+
 - The Lean kernel.
 - `Spec/Data.lean` and the record types in `Spec/Check.lean`: they fix what "reachable" and "proven" mean.
 - `checker_main` in `Spec/Main.lean`: it rejects `sorry`, added axioms, `native_decide`, and constructs that let compiled code differ from the definitions the proofs are about. A project's `Main.lean` must stay the three fixed lines; a change to it, to the lakefile or to the CI workflow is a change to what counts as verified.
@@ -188,6 +194,8 @@ So a person still reads: the requirements and invariants as the readback states 
 - For levels 2 and 3 only: the search in `Spec/Check.lean`, the Lean compiler, and 64-bit state fingerprints (two different states can, with very small probability, be taken for one). These are argued and tested, not proven.
 - For the code verdict only: the adapter for the code's language, and the binding, which a person confirms on the readback page.
 - For a code verdict that is not re-run: git, which says whether anything the verdict depends on changed, and the ledger of the base branch. `--full` trusts neither.
+
+</details>
 
 Not trusted: the agent, and everything it writes. The model, the proofs and the code are accepted only through the checker, and the answers to questions only from a person.
 
@@ -199,7 +207,7 @@ Not trusted: the agent, and everything it writes. The model, the proofs and the 
 - A code verdict per requirement. Today there is one per area.
 - Recording a person's acceptance of a claim that stays below its target.
 - Keeping a level reached by a long run when a later run has a smaller budget.
-- For the model: randomized runs (level 4), and level 1 proofs for requirements.
+- For the model: randomized runs (level 4).
 - Checking that the requirements determine the behaviour completely, beyond the questions listed above.
 
 ## Related work
