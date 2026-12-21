@@ -248,13 +248,37 @@ Git also answers "did anything change?":
 - How deep the model is, is counted too. A model can list every way in and still keep little of what the code keeps: then every requirement holds, because it was written from the model, and nothing can be said about what the code stores or leaves behind. Each part lists what the code behind it keeps or makes (`kept`: stored records, things made or removed outside, copies in other services), each in the model's state or left out with what can then not be said. The part's line says "state holds 12 of 40 things the code keeps or makes", the readback shows the list, and what is left out is asked about until the person has ruled on it. With `"kept"` in `.spec/project.json` (marks of a stored record type and of a call that makes or removes something outside) the checker counts them from the code and names those no part lists, in `ledger/kept.json`. Invariants can only speak about what the state holds, and only invariants can fail: a check with nothing failed on a model with few invariants and a shallow state says little.
 - An area says which commit of each repository it was read from (`readAt`). When a file it cites has changed since, in the checkout or in the remote as last fetched, the checker asks, until someone reads the file again and moves the commit. This also covers areas that are not bound to code, documents, and the code of the user interface that a way in is tied to (`.onScreen`).
 
+## What a passing check says
+
+When `lake exe check` passes, then for every area:
+
+- every attached proof is accepted by the Lean kernel and rests on nothing but Lean's three standard axioms, so a claim at level 1 holds in the model for all sizes and all steps;
+- every invariant and requirement held in every state the search reached: the whole declared scope at level 2, the first N steps at level 3;
+- every journey and walkthrough is a run the model takes;
+- for an area bound to code, on every transition the check drove, the code accepted and refused what the model does and showed what the model expects.
+
+It does not say:
+
+- that a requirement says what you meant. This can be narrowed, by questions and by the readback, and not proven;
+- that the model is deep enough. Requirements written from a shallow model all hold; the counts of ways in, variants and what the code keeps are what show it;
+- anything outside the declared scope, for a claim below level 1;
+- that code and model agree on a path the check did not take. Code that remembers more than the binding observes can differ there;
+- anything about what happens inside one action. The model takes each action as one step, and the code can interleave it with others;
+- that something eventually happens, or how long it takes. A claim says what a step does or what holds in a state.
+
+So a person still reads: the requirements and invariants as the readback states them, the assumptions, the scope, the binding, and what was left out. Nobody has to read the model, the proofs or the code to trust the verdict.
+
 ## What is trusted
 
 - The Lean kernel.
 - `Spec/Data.lean` and the record types in `Spec/Check.lean`: they fix what "reachable" and "proven" mean.
 - `checker_main` in `Spec/Main.lean`: it rejects `sorry`, added axioms, `native_decide`, and constructs that let compiled code differ from the definitions the proofs are about. A project's `Main.lean` must stay the three fixed lines; a change to it, to the lakefile or to the CI workflow is a change to what counts as verified.
+- The readback: a person approves the page and not the Lean, so the code that generates the page, with `Spec/readback.html`, is trusted to show what the model says. Tested, not proven.
 - For levels 2 and 3 only: the search in `Spec/Check.lean`, the Lean compiler, and 64-bit state fingerprints (two different states can, with very small probability, be taken for one). These are argued and tested, not proven.
 - For the code verdict only: the adapter for the code's language, and the binding, which a person confirms on the readback page.
+- For a code verdict that is not re-run: git, which says whether anything the verdict depends on changed, and the ledger of the base branch. `--full` trusts neither.
+
+Not trusted: the agent, and everything it writes. The model, the proofs and the code are accepted only through the checker, and the answers to questions only from a person.
 
 ## Not built yet
 
@@ -266,6 +290,10 @@ Git also answers "did anything change?":
 - Keeping a level reached by a long run when a later run has a smaller budget.
 - For the model: randomized runs (level 4), and level 1 proofs for requirements.
 - Checking that the requirements determine the behaviour completely, beyond the questions listed above.
+
+## Related work
+
+[Rattle](https://github.com/anthropics/rattle) (a research preview) proves code against its contracts, down to the bytes of the executable, for programs written in its own language. That is the top of the code ladder in [GOAL.md](GOAL.md), which nothing here reaches. Among its open questions are how a person who does not know the proof language can read a contract, and how to verify a distributed system. Qedrick works from the other end: which statements there should be, whether they are complete, and how a person reads them, for code in any language, with evidence instead of proof on the code's side. The two could meet where the code is new: a model's `step` is the contract a generated function would have to be proven against. Nothing of that is built.
 
 ## Requirements
 
