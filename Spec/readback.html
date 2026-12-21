@@ -273,8 +273,13 @@ function diagram(v, pick) {
   for (const [a, act, b] of v.edges) { const k = a + "\0" + b; if (!labels.has(k)) labels.set(k, []);
     if (!labels.get(k).includes(act)) labels.get(k).push(act); }
   const lw = cols.map(c => Math.max(...c.map(W)));
-  const maxLab = Math.max(0, ...[...labels.values()].map(l => l.join(", ").length * 7)) ;
-  const gap = Math.min(220, Math.max(70, maxLab + 24));
+  // A label that is too long for one line goes over several, so that it never reaches into the next box.
+  const wrap = list => { const out = [], acts = list.flatMap(a => a.split(", ")); let cur = "";
+    acts.forEach((a, i) => { const t = a + (i < acts.length - 1 ? "," : "");
+      if (cur && (cur + " " + t).length > 28) { out.push(cur); cur = t; } else cur = cur ? cur + " " + t : t; });
+    if (cur) out.push(cur); return out; };
+  const maxLab = Math.max(0, ...[...labels.values()].flatMap(l => wrap(l).map(t => t.length * 7.4)));
+  const gap = Math.max(70, maxLab + 48);
   const pos = {}; let x = 20; const rows = Math.max(...cols.map(c => c.length));
   cols.forEach((c, li) => { c.forEach((nm, r) => pos[nm] = { x: x + lw[li] / 2, y: 50 + r * RY + (rows - c.length) * RY / 2, w: W(nm) });
     x += lw[li] + gap; });
@@ -290,7 +295,7 @@ function diagram(v, pick) {
     const dx = c.x - p.x, dy = c.y - p.y, t = Math.min(dx ? (p.w / 2 + 2) / Math.abs(dx) : 1e9, dy ? (H / 2 + 2) / Math.abs(dy) : 1e9);
     return { x: p.x + dx * t, y: p.y + dy * t }; };
   for (const [k, acts] of labels) {
-    const [a, b] = k.split("\0"), A = pos[a], B = pos[b], text = acts.join(", ");
+    const [a, b] = k.split("\0"), A = pos[a], B = pos[b], lines = wrap(acts);
     let d, lx, ly;
     if (a === b) { d = `M${A.x - 14} ${A.y - H / 2} C${A.x - 30} ${A.y - H / 2 - 36} ${A.x + 30} ${A.y - H / 2 - 36} ${A.x + 14} ${A.y - H / 2 - 2}`;
       lx = A.x; ly = A.y - H / 2 - 32; }
@@ -298,13 +303,15 @@ function diagram(v, pick) {
       const back = layer[b] <= layer[a], rev = labels.has(b + "\0" + a);
       const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
       const off = back ? 40 + 40 * Math.abs(layer[a] - layer[b]) : (rev || Math.abs(layer[b] - layer[a]) > 1 ? 24 : 0);
-      const c = { x: (A.x + B.x) / 2 + dy / len * off, y: (A.y + B.y) / 2 - dx / len * off };
+      const a0 = edge(A, B), b0 = edge(B, A);  // the middle of the gap between the boxes, not of their centres: a wide box does not pull the label under itself
+      const c = { x: (a0.x + b0.x) / 2 + dy / len * off, y: (a0.y + b0.y) / 2 - dx / len * off };
       const p = edge(A, c), q = edge(B, c);
       d = `M${p.x} ${p.y} Q${c.x} ${c.y} ${q.x} ${q.y}`;
       lx = .25 * p.x + .5 * c.x + .25 * q.x; ly = .25 * p.y + .5 * c.y + .25 * q.y;
     }
     const path = s("path", { d, class: "ed", "marker-end": "url(#ar)" }); svg.append(path);
-    const lab = s("text", { x: lx, y: ly + 4, "text-anchor": "middle", class: "lb" }, text); svg.append(lab);
+    const lab = s("text", { x: lx, y: ly + 4 - (lines.length - 1) * 7, "text-anchor": "middle", class: "lb" });
+    lines.forEach((t, i) => lab.append(s("tspan", { x: lx, dy: i ? 14 : 0 }, t))); svg.append(lab);
   }
   for (const nm of names) { const p = pos[nm];
     const box = s("rect", { x: p.x - p.w / 2, y: p.y - H / 2, width: p.w, height: H, rx: 8,
