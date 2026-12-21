@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 596" width="1090" height="596" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title id="t">How Qedrick works</title><desc id="d">Two rings that meet at the person. The left ring is the requirements loop: the person says what the system must do, the agent writes the model, the requirements and the proofs, the checker checks them and its findings come back to the person as questions, the checker generates the readback, and the person reads and corrects it, which starts the ring again. The right ring is the code loop: the agent writes the code and its binding, the checker drives the code through the model, and a difference comes back to the person, who decides whether the code, the requirement or neither is wrong, which leads back to the start. A dashed box inside the code loop marks a possible extension that is not built: proving new code against the model with Rattle.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1115 534" width="1115" height="534" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">How Qedrick works</title><desc id="d">Two rings laid over three lanes: the agent at the top, the person in the middle, the checker at the bottom. The rings meet at the person. The left ring is the requirements loop: the person says what the system must do, the agent writes the model, the requirements and the proofs, the checker checks them and its findings come back to the person as questions, the checker generates the readback, and the person reads and corrects it, which starts the ring again. The right ring is the code loop: the agent writes the code and its binding, the checker drives the code through the model, and a difference comes back to the person, who decides whether the code, the requirement or neither is wrong, which leads back to the start. A dashed box in the checker lane marks a possible extension that is not built: proving new code against the model with Rattle.</desc>
 <style>
- .tx{fill:#1f2328} .mu{fill:#59636e}
+ .tx{fill:#1f2328} .mu{fill:#59636e} .band{fill:#818b98;fill-opacity:.09}
  .ring{stroke:#818b98;stroke-width:2.2;fill:none} .ah{fill:#818b98}
  .ln{stroke:#59636e;stroke-width:1.6;fill:none} .ah2{fill:#59636e} .dash{stroke-dasharray:6 5}
  .np{fill:#ddf4ff;stroke:#0969da} .na{fill:#fff8c5;stroke:#9a6700} .nc{fill:#dafbe1;stroke:#1a7f37}
@@ -16,58 +16,71 @@
  }
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah2" d="M0 0L10 5L0 10z"/></marker></defs>
-<text class="tx" x="20" y="30" font-size="15" font-weight="600">Requirements loop</text>
-<text class="mu" x="20" y="48" font-size="11.5">until the person has no corrections</text>
-<text class="tx" x="1078" y="30" text-anchor="end" font-size="15" font-weight="600">Code loop</text>
-<text class="mu" x="1078" y="48" text-anchor="end" font-size="11.5">until code and model agree</text>
-<circle class="ring" cx="320" cy="290" r="210"/>
-<path class="ring" d="M530 290A210 210 0 0 1 950 290"/>
-<path class="ring dash" d="M950 290A210 210 0 0 1 530 290"/>
-<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(468.5 141.5) rotate(-135.0)"/>
-<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(171.5 141.5) rotate(135.0)"/>
-<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(171.5 438.5) rotate(45.0)"/>
-<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(468.5 438.5) rotate(-45.0)"/>
-<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(591.5 141.5) rotate(-45.0)"/>
-<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(888.5 141.5) rotate(45.0)"/>
-<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(880.5 446.1) rotate(138.0)"/>
-<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(599.5 446.1) rotate(-138.0)"/>
-<path class="ln dash" d="M208 290H402" marker-end="url(#a)"/>
-<text class="mu" x="306.5" y="281" text-anchor="middle" font-size="11.5" font-style="italic">findings, asked as questions</text>
-<text class="mu" x="740" y="524" text-anchor="middle" font-size="11.5" font-style="italic">a difference</text>
-<rect class="n na" x="222" y="45" width="196" height="70" rx="10"/>
-<text class="la" x="320" y="64" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">AGENT</text>
-<text class="tx" x="320" y="83" text-anchor="middle" font-size="13">Writes the model, the</text>
-<text class="tx" x="320" y="100" text-anchor="middle" font-size="13">requirements and the proofs</text>
-<text x="320" y="36" text-anchor="middle" font-size="12"><tspan class="tx" font-weight="600">1. Spec</tspan><tspan class="mu" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" dx="8">/spec</tspan></text>
-<rect class="n nc" x="12" y="255" width="196" height="70" rx="10"/>
-<text class="lc" x="110" y="274" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">CHECKER</text>
-<text class="tx" x="110" y="293" text-anchor="middle" font-size="13">Checks the proofs, searches</text>
-<text class="tx" x="110" y="310" text-anchor="middle" font-size="13">every state of the scope</text>
-<rect class="n nc" x="222" y="465" width="196" height="70" rx="10"/>
-<text class="lc" x="320" y="484" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">CHECKER</text>
-<text class="tx" x="320" y="503" text-anchor="middle" font-size="13">Generates the readback:</text>
-<text class="tx" x="320" y="520" text-anchor="middle" font-size="13">journeys, tables, questions</text>
-<text x="320" y="553" text-anchor="middle" font-size="12"><tspan class="tx" font-weight="600">2. Readback</tspan><tspan class="mu" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" dx="8">/spec-readback</tspan></text>
-<rect class="n na" x="642" y="45" width="196" height="70" rx="10"/>
-<text class="la" x="740" y="64" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">AGENT</text>
-<text class="tx" x="740" y="83" text-anchor="middle" font-size="13">Writes the code</text>
-<text class="tx" x="740" y="100" text-anchor="middle" font-size="13">and its binding to the model</text>
-<text x="740" y="36" text-anchor="middle" font-size="12"><tspan class="tx" font-weight="600">3. Code generation</tspan><tspan class="mu" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" dx="8">/spec-code-generate</tspan></text>
-<rect class="n nc" x="852" y="255" width="196" height="70" rx="10"/>
-<text class="lc" x="950" y="274" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">CHECKER</text>
-<text class="tx" x="950" y="293" text-anchor="middle" font-size="13">Drives the code through the</text>
-<text class="tx" x="950" y="310" text-anchor="middle" font-size="13">model, compares every step</text>
-<text class="tx" x="1078" y="231" text-anchor="end" font-size="12" font-weight="600">4. Code check</text>
-<text class="mu" x="1078" y="246" text-anchor="end" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-code-verify</text>
-<path class="ln dash" d="M740 115V252" marker-end="url(#a)"/>
-<rect class="nx" x="667" y="255" width="172" height="70" rx="10"/>
-<text class="mu" x="753" y="275" text-anchor="middle" font-size="11" font-style="italic">possible, with Rattle</text>
-<text class="tx" x="753" y="293" text-anchor="middle" font-size="13">Proves that new code</text>
-<text class="tx" x="753" y="310" text-anchor="middle" font-size="13">keeps the model</text>
-<rect class="n hub np" x="405" y="234" width="250" height="112" rx="14"/>
-<text class="lp" x="530" y="257" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing=".08em">PERSON</text>
-<text class="tx" x="530" y="279" text-anchor="middle" font-size="13.5">Says what the system must do</text>
-<text class="tx" x="530" y="298" text-anchor="middle" font-size="13.5">Reads the readback, corrects it</text>
-<text class="tx" x="530" y="317" text-anchor="middle" font-size="13.5">Decides on a difference</text>
-<text class="mu" x="545" y="584" text-anchor="middle" font-size="12">The agent writes everything and is trusted with nothing; the checker is deterministic, with no AI.  Dashed: what comes back to the person to decide.  Dashed box: possible, not built.</text>
+<rect class="band" x="4" y="40" width="1107" height="112" rx="10"/>
+<circle class="la" cx="22" cy="77" r="5"/>
+<text class="tx" x="34" y="82" font-size="15" font-weight="600">Agent</text>
+<text class="mu" x="22" y="101" font-size="11.5">writes everything,</text>
+<text class="mu" x="22" y="116" font-size="11.5">trusted with nothing</text>
+<rect class="band" x="4" y="221" width="1107" height="128" rx="10"/>
+<circle class="lp" cx="22" cy="266" r="5"/>
+<text class="tx" x="34" y="271" font-size="15" font-weight="600">Person</text>
+<text class="mu" x="22" y="290" font-size="11.5">decides,</text>
+<text class="mu" x="22" y="305" font-size="11.5">in plain words</text>
+<rect class="band" x="4" y="385" width="1107" height="115" rx="10"/>
+<circle class="lc" cx="22" cy="423" r="5"/>
+<text class="tx" x="34" y="428" font-size="15" font-weight="600">Checker</text>
+<text class="mu" x="22" y="447" font-size="11.5">deterministic,</text>
+<text class="mu" x="22" y="462" font-size="11.5">no AI</text>
+<circle class="ring" cx="345" cy="285" r="180"/>
+<path class="ring" d="M525 285A180 180 0 1 1 808 432"/>
+<path class="ring dash" d="M808 432A180 180 0 0 1 525 285"/>
+<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(478.8 164.6) rotate(-132.0)"/>
+<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(189.1 195.0) rotate(120.0)"/>
+<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(505.4 366.7) rotate(-63.0)"/>
+<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(571.2 164.6) rotate(-48.0)"/>
+<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(838.8 164.6) rotate(48.0)"/>
+<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(881.1 322.4) rotate(102.0)"/>
+<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(620.5 443.9) rotate(-152.0)"/>
+<text class="tx" x="282" y="281" text-anchor="middle" font-size="14" font-weight="600">Requirements loop</text>
+<text class="mu" x="282" y="299" text-anchor="middle" font-size="11.5">until the person has no corrections</text>
+<text class="tx" x="767" y="281" text-anchor="middle" font-size="14" font-weight="600">Code loop</text>
+<text class="mu" x="767" y="299" text-anchor="middle" font-size="11.5">until code and model agree</text>
+<path class="ln dash" d="M272 397L396 329" marker-end="url(#a)"/>
+<text class="mu" x="324" y="361" text-anchor="end" font-size="11.5" font-style="italic">questions</text>
+<text class="mu" x="596" y="484" text-anchor="middle" font-size="11.5" font-style="italic">a difference</text>
+<rect class="n na" x="250" y="70" width="190" height="70" rx="10"/>
+<text class="la" x="345" y="89" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">AGENT</text>
+<text class="tx" x="345" y="108" text-anchor="middle" font-size="13">Writes the model, the</text>
+<text class="tx" x="345" y="125" text-anchor="middle" font-size="13">requirements and the proofs</text>
+<text x="345" y="60" text-anchor="middle" font-size="12"><tspan class="tx" font-weight="600">1. Spec</tspan><tspan class="mu" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" dx="8">/spec</tspan></text>
+<rect class="n nc" x="147" y="397" width="190" height="70" rx="10"/>
+<text class="lc" x="242" y="416" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">CHECKER</text>
+<text class="tx" x="242" y="435" text-anchor="middle" font-size="13">Checks the proofs, searches</text>
+<text class="tx" x="242" y="452" text-anchor="middle" font-size="13">every state of the scope</text>
+<rect class="n nc" x="353" y="397" width="190" height="70" rx="10"/>
+<text class="lc" x="448" y="416" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">CHECKER</text>
+<text class="tx" x="448" y="435" text-anchor="middle" font-size="13">Generates the readback:</text>
+<text class="tx" x="448" y="452" text-anchor="middle" font-size="13">journeys, tables, questions</text>
+<text x="448" y="486" text-anchor="middle" font-size="12"><tspan class="tx" font-weight="600">2. Readback</tspan><tspan class="mu" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" dx="8">/spec-readback</tspan></text>
+<rect class="n na" x="610" y="70" width="190" height="70" rx="10"/>
+<text class="la" x="705" y="89" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">AGENT</text>
+<text class="tx" x="705" y="108" text-anchor="middle" font-size="13">Writes the code</text>
+<text class="tx" x="705" y="125" text-anchor="middle" font-size="13">and its binding to the model</text>
+<text x="705" y="60" text-anchor="middle" font-size="12"><tspan class="tx" font-weight="600">3. Code generation</tspan><tspan class="mu" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" dx="8">/spec-code-generate</tspan></text>
+<rect class="n nc" x="713" y="397" width="190" height="70" rx="10"/>
+<text class="lc" x="808" y="416" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing=".08em">CHECKER</text>
+<text class="tx" x="808" y="435" text-anchor="middle" font-size="13">Drives the code through the</text>
+<text class="tx" x="808" y="452" text-anchor="middle" font-size="13">model, compares every step</text>
+<text x="808" y="486" text-anchor="middle" font-size="12"><tspan class="tx" font-weight="600">4. Code check</tspan><tspan class="mu" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" dx="8">/spec-code-verify</tspan></text>
+<path class="ln dash" d="M800 105H991Q1005 105 1005 119V394" marker-end="url(#a)"/>
+<rect class="nx" x="919" y="397" width="172" height="70" rx="10"/>
+<text class="mu" x="1005" y="417" text-anchor="middle" font-size="11" font-style="italic">possible, with Rattle</text>
+<text class="tx" x="1005" y="435" text-anchor="middle" font-size="13">Proves that new code</text>
+<text class="tx" x="1005" y="452" text-anchor="middle" font-size="13">keeps the model</text>
+<rect class="n hub np" x="400" y="229" width="250" height="112" rx="14"/>
+<text class="lp" x="525" y="252" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing=".08em">PERSON</text>
+<text class="tx" x="525" y="274" text-anchor="middle" font-size="13.5">Says what the system must do</text>
+<text class="tx" x="525" y="293" text-anchor="middle" font-size="13.5">Reads the readback, corrects it</text>
+<text class="tx" x="525" y="312" text-anchor="middle" font-size="13.5">Decides on a difference</text>
+<text class="mu" x="557.5" y="522" text-anchor="middle" font-size="12">Dashed: what comes back to the person to decide.  Dashed box: a possible extension, not built.</text>
 </svg>

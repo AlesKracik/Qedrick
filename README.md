@@ -4,7 +4,7 @@ Requirements as mathematical objects, so that the correctness of AI-written work
 
 A requirement here is a statement about a state machine, written in [Lean 4](https://lean-lang.org). The machine checks it. A person reviews a generated page, not the Lean. The goal and every decision behind it are in [GOAL.md](GOAL.md).
 
-![Two loops that meet at the person: a requirements loop, where the agent writes and the checker checks and reads back, and a code loop, where the agent writes the code and the checker drives it through the model; what the checker finds comes back to the person to decide](docs/img/loop.svg)
+![Two loops over three lanes, the agent at the top, the person in the middle and the checker at the bottom: a requirements loop and a code loop that meet at the person; the agent writes, the checker checks, and what the checker finds comes back to the person to decide](docs/img/loop.svg)
 
 ## Working with it
 
