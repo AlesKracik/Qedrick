@@ -1,3 +1,8 @@
+---
+name: spec-code-verify
+description: Check the code of a Qedrick project against the model with `lake exe check`, and resolve any drift with the person. Use after code or requirements changed.
+---
+
 # /spec-code-verify — check the code against the model
 
 Run `lake exe check` from the repository root. For every area bound to code it drives the code through the model and compares after every step. Git decides whether that is needed: the ledger records the state git reported for the area's files, the checker, the adapter and the code when agreement was reached, and while git reports the same state the agreement stands and the check is not re-run. `--full` re-runs it regardless.

@@ -6,7 +6,7 @@ A requirement here is a statement about a state machine, written in [Lean 4](htt
 
 ## Working with it
 
-Everything is done by talking to an AI coding agent; the commands are written for Claude Code. You do not write Lean, edit configuration or run tools. You need the agent, git, and the address of this repository:
+Everything is done by talking to an AI coding agent; the commands are skills in the Agent Skills format, written for Claude Code. You do not write Lean, edit configuration or run tools. You need the agent, git, and the address of this repository:
 
 ```
 https://github.com/AlesKracik/qedrick
@@ -216,7 +216,7 @@ The framework (this repository)
   Spec/readback.html  the readback page template
   adapters/python.py  runs model-chosen action sequences against Python code
   adapters/kotlin.py  the same for Kotlin and other JVM code (compiles the binding once, then drives it)
-  .claude/commands/   the four commands
+  .claude/skills/     the four commands, one skill each
   SETUP.md            how an agent sets up a project, step by step
   example/            a complete project, laid out as below
 

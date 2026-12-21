@@ -1,3 +1,8 @@
+---
+name: spec-code-generate
+description: Write the code for an area of a Qedrick project from its requirements, and the binding that connects the two. Use when an area has no code yet or a requirement change has to be carried into the code.
+---
+
 # /spec-code-generate — write the code for an area
 
 Use this when an area has no code yet, or when a change to its requirements has to be carried into the code. For code that already exists and has no model, use `/spec` (existing code) instead.
@@ -11,7 +16,7 @@ Rules:
 - Name the requirement each function serves in one comment (`# REQ-003`).
 - Work on the change's branch in the code repository (same branch name as the spec change). Commit the code on its own, as `code(<name>): ...`; do not mix code and requirement changes in one commit.
 
-Then bind the area to the code with `code := some { ... }` in `Areas/<Name>.lean`: `repo`, `paths`, `setup`, one entry in `actions` per action name, and `observe` for everything a caller can see (see `/spec`, "Existing code", for the fields). The binding is generated from the model: every action is mapped and every observable state is read. It must stay a table of short calls.
+Then bind the area to the code with `code := some { ... }` in `Areas/<Name>.lean`: `repo`, `paths`, `setup`, one entry in `actions` per action name, and `observe` for everything a caller can see (the fields are in `../spec/references/existing-code.md`, beside this skill). The binding is generated from the model: every action is mapped and every observable state is read. It must stay a table of short calls.
 
 Model and code are cut differently, and the binding is where that shows:
 

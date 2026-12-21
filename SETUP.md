@@ -67,10 +67,10 @@ def Areas.all : List Spec.Entry := []
 
    ```
    lake update
-   mkdir -p .claude && cp -r .lake/packages/qedrick/.claude/commands .claude/
+   mkdir -p .claude && cp -r .lake/packages/qedrick/.claude/skills .claude/
    ```
 
-   `lake update` puts the framework under `.lake/packages/qedrick/` and writes `lake-manifest.json`, which pins the exact version and is committed. The agent reads `.claude/commands/` from the directory it is started in: when the project is a subdirectory of a repository, tell the person to start the agent there, or copy the commands to the repository root.
+   `lake update` puts the framework under `.lake/packages/qedrick/` and writes `lake-manifest.json`, which pins the exact version and is committed. The commands are four skills, one folder each under `.claude/skills/`, in the Agent Skills format. The agent reads `.claude/skills/` from the directory it is started in: when the project is a subdirectory of a repository, tell the person to start the agent there, or copy the skills to the repository root. An agent other than Claude Code takes the same folders in its own folder of skills.
 
 6. Add to `.gitignore`: `.lake/`, `out/`, `.spec/local.json`.
 
@@ -114,4 +114,4 @@ A binding names the code it checks:
 
 ## A newer framework version
 
-Change `rev` in `lakefile.toml`, run `lake update qedrick`, copy the commands again (step 5; they are the framework's, so overwrite), run `lake exe check --full`, and show the person what changed in the ledger before committing it together with `lake-manifest.json`.
+Change `rev` in `lakefile.toml`, run `lake update qedrick`, copy the commands again (step 5; they are the framework's, so overwrite; a project set up when they were single files also has `.claude/commands/spec*.md`: delete those four), run `lake exe check --full`, and show the person what changed in the ledger before committing it together with `lake-manifest.json`.
