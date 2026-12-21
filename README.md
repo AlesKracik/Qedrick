@@ -4,23 +4,7 @@ Requirements as mathematical objects, so that the correctness of AI-written work
 
 A requirement here is a statement about a state machine, written in [Lean 4](https://lean-lang.org). The machine checks it. A person reviews a generated page, not the Lean. The goal and every decision behind it are in [GOAL.md](GOAL.md).
 
-```mermaid
-sequenceDiagram
-    actor P as Person
-    participant A as Agent (not trusted)
-    participant C as Checker (no AI)
-    P->>A: /spec: what the system must do, in plain words
-    loop until nothing is violated and the questions are answered
-        A->>C: model, requirements and proofs, in Lean
-        C-->>A: the run that breaks a claim, the situation nothing covers
-        A->>P: one question at a time
-        P->>A: an answer in plain words
-    end
-    C->>P: /spec-readback: journeys, tables, open questions
-    P->>A: corrections, or approval of the pull request
-    A->>C: /spec-code-generate: the code and its binding
-    C-->>P: /spec-code-verify: agreement, or the run where code and model differ
-```
+![Three lanes, the person, the agent and the checker, across the four stages: the agent writes, the checker checks, and what the checker finds comes back to the person to decide](docs/img/loop.svg)
 
 ## Working with it
 

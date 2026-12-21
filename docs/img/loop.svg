@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 452" width="1060" height="452" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">How Qedrick works</title><desc id="d">Three lanes: the person, the agent and the checker, across four stages. In Spec the person says what the system must do, the agent writes the model, requirements and proofs, the checker checks them and its findings come back to the person as questions, in a loop. In Readback the checker generates the readback and the person corrects or approves it. In Code generation the agent writes the code and its binding. In Code check the checker drives the code through the model and the person decides on any difference.</desc>
+<style>
+ .tx{fill:#1f2328} .mu{fill:#59636e} .band{fill:#818b98;fill-opacity:.09} .hd{fill:#818b98;fill-opacity:.16}
+ .ln{stroke:#59636e;stroke-width:1.6;fill:none} .ah{fill:#59636e} .dash{stroke-dasharray:5 4}
+ .np{fill:#ddf4ff;stroke:#0969da} .na{fill:#fff8c5;stroke:#9a6700} .nc{fill:#dafbe1;stroke:#1a7f37}
+ .dp{fill:#0969da} .da{fill:#9a6700} .dc{fill:#1a7f37}
+ .n{stroke-width:1.4} .sep{stroke:#818b98;stroke-opacity:.35;stroke-dasharray:2 5}
+ @media (prefers-color-scheme: dark){
+  .tx{fill:#f0f6fc} .mu{fill:#9198a1} .ln{stroke:#9198a1} .ah{fill:#9198a1}
+  .np{fill:#0c2d6b;stroke:#4493f8} .na{fill:#4d2d00;stroke:#d29922} .nc{fill:#0f3d1e;stroke:#3fb950}
+  .dp{fill:#4493f8} .da{fill:#d29922} .dc{fill:#3fb950}
+ }
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="hd" x="156" y="8" width="217" height="50" rx="8"/>
+<text class="tx" x="264" y="29" text-anchor="middle" font-size="14" font-weight="600">1. Spec</text>
+<text class="mu" x="264" y="47" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec</text>
+<rect class="hd" x="381" y="8" width="217" height="50" rx="8"/>
+<text class="tx" x="489" y="29" text-anchor="middle" font-size="14" font-weight="600">2. Readback</text>
+<text class="mu" x="489" y="47" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-readback</text>
+<line class="sep" x1="377" y1="70" x2="377" y2="418"/>
+<rect class="hd" x="606" y="8" width="217" height="50" rx="8"/>
+<text class="tx" x="714" y="29" text-anchor="middle" font-size="14" font-weight="600">3. Code generation</text>
+<text class="mu" x="714" y="47" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-code-generate</text>
+<line class="sep" x1="602" y1="70" x2="602" y2="418"/>
+<rect class="hd" x="831" y="8" width="217" height="50" rx="8"/>
+<text class="tx" x="939" y="29" text-anchor="middle" font-size="14" font-weight="600">4. Code check</text>
+<text class="mu" x="939" y="47" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-code-verify</text>
+<line class="sep" x1="827" y1="70" x2="827" y2="418"/>
+<rect class="band" x="4" y="72" width="1052" height="104" rx="10"/>
+<circle class="dp" cx="22" cy="111" r="5"/>
+<text class="tx" x="34" y="116" font-size="15" font-weight="600">Person</text>
+<text class="mu" x="22" y="135" font-size="11.5">decides, in plain words</text>
+<rect class="band" x="4" y="192" width="1052" height="104" rx="10"/>
+<circle class="da" cx="22" cy="224" r="5"/>
+<text class="tx" x="34" y="229" font-size="15" font-weight="600">Agent</text>
+<text class="mu" x="22" y="248" font-size="11.5">writes everything,</text>
+<text class="mu" x="22" y="263" font-size="11.5">trusted with nothing</text>
+<rect class="band" x="4" y="312" width="1052" height="104" rx="10"/>
+<circle class="dc" cx="22" cy="351" r="5"/>
+<text class="tx" x="34" y="356" font-size="15" font-weight="600">Checker</text>
+<text class="mu" x="22" y="375" font-size="11.5">deterministic, no AI</text>
+<path class="ln" d="M206 155V210" marker-end="url(#a)"/>
+<path class="ln" d="M206 275V330" marker-end="url(#a)"/>
+<path class="ln dash" d="M322 333V278" marker-end="url(#a)"/>
+<path class="ln dash" d="M322 213V158" marker-end="url(#a)"/>
+<text class="mu" x="264" y="188.0" text-anchor="middle" font-size="11.5" font-style="italic">questions</text>
+<text class="mu" x="264" y="308.0" text-anchor="middle" font-size="11.5" font-style="italic">findings</text>
+<path class="ln" d="M367 364H383" marker-end="url(#a)"/>
+<path class="ln" d="M489 333V158" marker-end="url(#a)"/>
+<path class="ln" d="M592 124H702Q714 124 714 136V210" marker-end="url(#a)"/>
+<path class="ln" d="M817 244H927Q939 244 939 256V330" marker-end="url(#a)"/>
+<path class="ln dash" d="M1009 333V158" marker-end="url(#a)"/>
+<text class="mu" x="1003" y="203" text-anchor="end" font-size="11.5" font-style="italic">a difference</text>
+<rect class="n np" x="161" y="93" width="206" height="62" rx="9"/>
+<text class="tx" x="264" y="120" text-anchor="middle" font-size="13">Says what the system</text>
+<text class="tx" x="264" y="138" text-anchor="middle" font-size="13">must do; answers questions</text>
+<rect class="n na" x="161" y="213" width="206" height="62" rx="9"/>
+<text class="tx" x="264" y="240" text-anchor="middle" font-size="13">Writes the model, the</text>
+<text class="tx" x="264" y="258" text-anchor="middle" font-size="13">requirements and the proofs</text>
+<rect class="n nc" x="161" y="333" width="206" height="62" rx="9"/>
+<text class="tx" x="264" y="360" text-anchor="middle" font-size="13">Checks the proofs, searches</text>
+<text class="tx" x="264" y="378" text-anchor="middle" font-size="13">every state of the scope</text>
+<rect class="n nc" x="386" y="333" width="206" height="62" rx="9"/>
+<text class="tx" x="489" y="360" text-anchor="middle" font-size="13">Generates the readback:</text>
+<text class="tx" x="489" y="378" text-anchor="middle" font-size="13">journeys, tables, questions</text>
+<rect class="n np" x="386" y="93" width="206" height="62" rx="9"/>
+<text class="tx" x="489" y="120" text-anchor="middle" font-size="13">Reads it, corrects it,</text>
+<text class="tx" x="489" y="138" text-anchor="middle" font-size="13">approves the pull request</text>
+<rect class="n na" x="611" y="213" width="206" height="62" rx="9"/>
+<text class="tx" x="714" y="240" text-anchor="middle" font-size="13">Writes the code</text>
+<text class="tx" x="714" y="258" text-anchor="middle" font-size="13">and its binding to the model</text>
+<rect class="n nc" x="836" y="333" width="206" height="62" rx="9"/>
+<text class="tx" x="939" y="360" text-anchor="middle" font-size="13">Drives the code through the</text>
+<text class="tx" x="939" y="378" text-anchor="middle" font-size="13">model, compares every step</text>
+<rect class="n np" x="836" y="93" width="206" height="62" rx="9"/>
+<text class="tx" x="939" y="120" text-anchor="middle" font-size="13">Decides on a difference:</text>
+<text class="tx" x="939" y="138" text-anchor="middle" font-size="13">code, requirement, or intended</text>
+<text class="mu" x="530.0" y="442" text-anchor="middle" font-size="12">Solid: what is handed on.  Dashed: what comes back to be decided.  Any stage can be entered again; a changed requirement sends the later ones round.</text>
+</svg>
