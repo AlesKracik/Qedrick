@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" width="1000" height="330" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">How Qedrick works</title><desc id="d">A change is a branch with the same name, change/hold-15, in the requirements repository and in the code repository. On the requirements branch: /spec changes the model, the check commits the ledger, /spec-readback generates the page of the change. On the code branch: /spec-code-generate writes the code and the binding, /spec-code-verify records agreement in the ledger. A person reviews the pull requests, which is the approval, and both branches merge into main.</desc>
+<style>
+ .tx{fill:#1f2328} .mu{fill:#59636e} .band{fill:#818b98;fill-opacity:.09}
+ .ring{stroke:#818b98;stroke-width:2.2;fill:none;stroke-linecap:round} .ah{fill:#818b98} .dash{stroke-dasharray:6 6}
+ .np{fill:#ddf4ff;stroke:#0969da} .na{fill:#fff8c5;stroke:#9a6700} .nc{fill:#dafbe1;stroke:#1a7f37}
+ .lp{fill:#0969da} .la{fill:#9a6700} .lc{fill:#1a7f37}
+ .n{stroke-width:1.4} .hub{stroke-width:2}
+ .nx{fill:#f4f5f6;stroke:#59636e;stroke-width:1.4;stroke-dasharray:6 4} .nxw{fill:#ffffff}
+ @media (prefers-color-scheme: dark){
+  .tx{fill:#f0f6fc} .mu{fill:#9198a1} .ring{stroke:#656c76} .ah{fill:#656c76}
+  .np{fill:#0c2d6b;stroke:#4493f8} .na{fill:#4d2d00;stroke:#d29922} .nc{fill:#0f3d1e;stroke:#3fb950}
+  .lp{fill:#79c0ff} .la{fill:#e3b341} .lc{fill:#56d364}
+  .nx{fill:#171c23;stroke:#9198a1} .nxw{fill:#0d1117}
+ }
+</style>
+<rect class="band" x="4" y="10" width="992" height="150" rx="10"/>
+<text class="tx" x="22" y="40" text-anchor="start" font-size="15" font-weight="600">Requirements</text>
+<text class="mu" x="22" y="58" text-anchor="start" font-size="11.5" >repository</text>
+<path class="ring" d="M150 128H976"/>
+<text class="mu" x="162" y="120" text-anchor="start" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">main</text>
+<path class="ring" d="M230 128V86Q230 72 244 72H836Q850 72 850 86V128"/>
+<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(850.0 120.0) rotate(90.0)"/>
+<text class="tx" x="250" y="62" text-anchor="start" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">change/hold-15</text>
+<circle class="lc" cx="320" cy="72" r="6"/>
+<text class="tx" x="320" y="96" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec</text>
+<text class="mu" x="320" y="112" text-anchor="middle" font-size="11.5" >the model changes</text>
+<circle class="lc" cx="470" cy="72" r="6"/>
+<text class="tx" x="470" y="96" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">check</text>
+<text class="mu" x="470" y="112" text-anchor="middle" font-size="11.5" >ledger committed</text>
+<circle class="lc" cx="620" cy="72" r="6"/>
+<text class="tx" x="620" y="96" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-readback</text>
+<text class="mu" x="620" y="112" text-anchor="middle" font-size="11.5" >page of the change</text>
+<rect class="band" x="4" y="170" width="992" height="150" rx="10"/>
+<text class="tx" x="22" y="200" text-anchor="start" font-size="15" font-weight="600">Code</text>
+<text class="mu" x="22" y="218" text-anchor="start" font-size="11.5" >repository</text>
+<path class="ring" d="M150 288H976"/>
+<text class="mu" x="162" y="280" text-anchor="start" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">main</text>
+<path class="ring" d="M230 288V246Q230 232 244 232H836Q850 232 850 246V288"/>
+<path class="ah" d="M-8 -6L7 0L-8 6z" transform="translate(850.0 280.0) rotate(90.0)"/>
+<text class="tx" x="250" y="222" text-anchor="start" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">change/hold-15</text>
+<circle class="lc" cx="320" cy="232" r="6"/>
+<text class="tx" x="320" y="256" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-code-generate</text>
+<text class="mu" x="320" y="272" text-anchor="middle" font-size="11.5" >code and binding</text>
+<circle class="lc" cx="510" cy="232" r="6"/>
+<text class="tx" x="510" y="256" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/spec-code-verify</text>
+<text class="mu" x="510" y="272" text-anchor="middle" font-size="11.5" >ledger records agreement</text>
+<rect class="n hub np" x="716" y="48" width="112" height="234" rx="12"/>
+<text class="lp" x="772" y="150" text-anchor="middle" font-size="11" font-weight="700" letter-spacing=".08em">PERSON</text>
+<text class="tx" x="772" y="170" text-anchor="middle" font-size="12.5" >reviews the</text>
+<text class="tx" x="772" y="187" text-anchor="middle" font-size="12.5" >pull requests:</text>
+<text class="tx" x="772" y="204" text-anchor="middle" font-size="12.5" >the approval</text>
+</svg>

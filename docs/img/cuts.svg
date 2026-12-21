@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">How Qedrick works</title><desc id="d">A grid with areas as columns (auth, billing, reservation) and changes as rows (change/hold-15, change/sso, change/refunds), with a dot where a change touches an area. A column is a page per area: the area as it stands. A row is a page per change: only what the change did, across every area it touches.</desc>
+<style>
+ .tx{fill:#1f2328} .mu{fill:#59636e} .band{fill:#818b98;fill-opacity:.09}
+ .ring{stroke:#818b98;stroke-width:2.2;fill:none;stroke-linecap:round} .ah{fill:#818b98} .dash{stroke-dasharray:6 6}
+ .np{fill:#ddf4ff;stroke:#0969da} .na{fill:#fff8c5;stroke:#9a6700} .nc{fill:#dafbe1;stroke:#1a7f37}
+ .lp{fill:#0969da} .la{fill:#9a6700} .lc{fill:#1a7f37}
+ .n{stroke-width:1.4} .hub{stroke-width:2}
+ .nx{fill:#f4f5f6;stroke:#59636e;stroke-width:1.4;stroke-dasharray:6 4} .nxw{fill:#ffffff}
+ @media (prefers-color-scheme: dark){
+  .tx{fill:#f0f6fc} .mu{fill:#9198a1} .ring{stroke:#656c76} .ah{fill:#656c76}
+  .np{fill:#0c2d6b;stroke:#4493f8} .na{fill:#4d2d00;stroke:#d29922} .nc{fill:#0f3d1e;stroke:#3fb950}
+  .lp{fill:#79c0ff} .la{fill:#e3b341} .lc{fill:#56d364}
+  .nx{fill:#171c23;stroke:#9198a1} .nxw{fill:#0d1117}
+ }
+</style>
+<text class="tx" x="310" y="40" text-anchor="middle" font-size="13.5" font-weight="600">auth</text>
+<text class="tx" x="460" y="40" text-anchor="middle" font-size="13.5" font-weight="600">billing</text>
+<text class="tx" x="610" y="40" text-anchor="middle" font-size="13.5" font-weight="600">reservation</text>
+<text class="mu" x="460" y="18" text-anchor="middle" font-size="11.5" >areas</text>
+<text class="tx" x="210" y="101" text-anchor="end" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">change/hold-15</text>
+<rect class="band" x="248" y="74" width="124" height="44" rx="8"/>
+<rect class="band" x="398" y="74" width="124" height="44" rx="8"/>
+<circle class="lp" cx="460" cy="96" r="6"/>
+<rect class="band" x="548" y="74" width="124" height="44" rx="8"/>
+<circle class="lp" cx="610" cy="96" r="6"/>
+<text class="tx" x="210" y="163" text-anchor="end" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">change/sso</text>
+<rect class="band" x="248" y="136" width="124" height="44" rx="8"/>
+<circle class="lp" cx="310" cy="158" r="6"/>
+<rect class="band" x="398" y="136" width="124" height="44" rx="8"/>
+<rect class="band" x="548" y="136" width="124" height="44" rx="8"/>
+<text class="tx" x="210" y="225" text-anchor="end" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">change/refunds</text>
+<rect class="band" x="248" y="198" width="124" height="44" rx="8"/>
+<rect class="band" x="398" y="198" width="124" height="44" rx="8"/>
+<circle class="lp" cx="460" cy="220" r="6"/>
+<rect class="band" x="548" y="198" width="124" height="44" rx="8"/>
+<rect class="n nc" x="390" y="54" width="140" height="196" rx="12" fill="none" style="fill:none"/>
+<rect class="n np" x="60" y="66" width="632" height="60" rx="12" style="fill:none"/>
+<text class="lc" x="460" y="274" text-anchor="middle" font-size="12.5" font-weight="600">a page per area:</text>
+<text class="mu" x="460" y="291" text-anchor="middle" font-size="12" >the area as it stands</text>
+<text class="lp" x="704" y="92" text-anchor="start" font-size="12.5" font-weight="600">a page</text>
+<text class="lp" x="704" y="109" text-anchor="start" font-size="12.5" font-weight="600">per change</text>
+</svg>

@@ -38,6 +38,8 @@ The agent asks which business cases that part of the system serves, takes each a
 
 The readback is the model in a form you can read and correct. It is cut two ways, and both are generated: one page per area, the area as it stands; and one page per change, across every area the change touches. Each area's page opens with the journeys, each business case drawn as a graph, then the assumptions the model makes, every requirement with how strongly it is verified and where it comes from, the open questions that are yours to answer, and the decisions already taken. The page of a change shows only what that change did. The agent generates it and tells you what to look at. Say what is wrong and the agent goes back to step 2. Approving the pull request is the approval.
 
+![A grid of areas against changes: a column is the page of an area, the area as it stands; a row is the page of a change, only what the change did](docs/img/cuts.svg)
+
 ![A journey with the ways its last step is turned down, and a walkthrough of it opened at the moment the account locks](docs/img/journey.png)
 
 One journey of the example, `example/Areas/Auth`, as the readback shows it.
@@ -118,6 +120,10 @@ Each claim is reported at the strongest level it reached. The claim never change
 
 There are two ladders: one for whether a claim is true of the model, one for whether the code does what the model does. Invariants are expected to reach level 1 and requirements level 2. Anything weaker is shown as "below target". A requirement can carry a proof as well (`proven` in the area), and is then reported as proven for all sizes and steps; `/spec` tries it for every requirement, critical or not, once the search is clean: most are proven by one line, and the attempt finds claims that hold only because of the scope.
 
+![Three requirements, each with its statement, what the search found, where it is shown, where it comes from, and level 2 against target 2](docs/img/requirements.png)
+
+Three requirements of `example/Areas/Reservation`, as the readback shows them: the statement, what the search found, the journeys and walkthroughs that show it, where it comes from, and the level reached against the target.
+
 ### Decision tables and discovery
 
 A part says what it requires as decision tables, one per kind of thing with a life of its own: what every action does in every state. Each row is a requirement, and the search checks it like any other. Nothing in a table is a silent default: an empty cell is a question for the person, and so is everything the agent filled in and nobody confirmed.
@@ -156,29 +162,40 @@ The code verdict sits on its own ladder, the right one in the picture under [How
 
 **The area is the unit of meaning; the change is the unit of work.** A change is a git branch, `change/<name>`, with the same name in every code repository it touches. Git tracks the change, the pull request review is the approval, and the committed ledger is the record of what was verified. There is no other bookkeeping, so several changes can be open at once.
 
+![A change is a branch of the same name in the requirements repository and in the code repository; the commands leave their commits on it, a person reviews the pull requests, and both merge into main](docs/img/change.svg)
+
 Git also says what has to be checked again, and the checker counts from the code what the model has not covered yet: ways in, variants, and what the code keeps. How, with the files and options, is in the [reference](docs/reference.md#changes-and-git).
 
 ## What a passing check says
 
 When `lake exe check` passes, then for every area:
 
-- every attached proof is accepted by the Lean kernel and rests on nothing but Lean's three standard axioms, so a claim at level 1 holds in the model for all sizes and all steps;
-- every invariant and requirement held in every state the search reached: the whole declared scope at level 2, the first N steps at level 3;
-- every journey and walkthrough is a run the model takes;
-- for an area bound to code, on every transition the check drove, the code accepted and refused what the model does and showed what the model expects.
+<table>
+<tr><th width="50%">✅ It says</th><th width="50%">❌ It does not say</th></tr>
+<tr><td valign="top">
+
+- **Proofs.** Every attached proof is accepted by the Lean kernel and rests on nothing but Lean's three standard axioms, so a claim at level 1 holds in the model for all sizes and all steps.
+- **Search.** Every invariant and requirement held in every state the search reached: the whole declared scope at level 2, the first N steps at level 3.
+- **Journeys.** Every journey and walkthrough is a run the model takes.
+- **Code.** For an area bound to code, on every transition the check drove, the code accepted and refused what the model does and showed what the model expects.
+
+</td><td valign="top">
+
+- **Meaning.** That a requirement says what you meant. This can be narrowed, by questions and by the readback, and not proven.
+- **Depth.** That the model is deep enough. Requirements written from a shallow model all hold; the counts of ways in, variants and what the code keeps are what show it.
+- **Outside the scope.** Anything outside the declared scope, for a claim below level 1.
+- **Paths not taken.** That code and model agree on a path the check did not take. Code that remembers more than the binding observes can differ there.
+- **Inside one action.** The model takes each action as one step, and the code can interleave it with others.
+- **Time.** That something eventually happens, or how long it takes. A claim says what a step does or what holds in a state.
+
+</td></tr>
+</table>
 
 ![How far each level reaches: level 1 covers every size and every step; level 2 every reachable state of the declared scope; level 3 the first N steps; the code check covers the transitions it drove](docs/img/reach.svg)
 
-It does not say:
-
-- that a requirement says what you meant. This can be narrowed, by questions and by the readback, and not proven;
-- that the model is deep enough. Requirements written from a shallow model all hold; the counts of ways in, variants and what the code keeps are what show it;
-- anything outside the declared scope, for a claim below level 1;
-- that code and model agree on a path the check did not take. Code that remembers more than the binding observes can differ there;
-- anything about what happens inside one action. The model takes each action as one step, and the code can interleave it with others;
-- that something eventually happens, or how long it takes. A claim says what a step does or what holds in a state.
-
-So a person still reads: the requirements and invariants as the readback states them, the assumptions, the scope, the binding, and what was left out. Nobody has to read the model, the proofs or the code to trust the verdict.
+| A person still reads | Nobody has to read |
+|---|---|
+| the requirements and invariants as the readback states them · the assumptions · the scope · the binding · what was left out | the model · the proofs · the code |
 
 ## What is trusted
 
