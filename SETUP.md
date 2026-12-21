@@ -2,7 +2,7 @@
 
 Instructions for the AI agent. A person asked you to set up a Qedrick project, or to move one to a newer framework version. Do the steps yourself and talk to the person in plain words. Ask only what is marked **Ask**; do not make them edit files or run commands. Without their yes, do not install anything, clone any repository other than the framework, commit, or push.
 
-If you are reading this from a temporary checkout of the framework, keep it until you are done; `README.md` next to this file explains what the framework does, and `example/` is a complete project to compare with.
+If you are reading this from a temporary checkout of the framework, keep it until you are done; `README.md` next to this file explains what the framework does, `docs/reference.md` has the details, and `example/` is a complete project to compare with.
 
 ## A new project
 
